@@ -4,7 +4,7 @@ title: IML record pages
 description: IML individual detail pages for bookings on the latest complete roster, identity-checked and refreshed about daily in bounded batches.
 resource: https://imljail.shelbycountytn.gov/IML
 tags: [iml-details, iml]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T14:50:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T17:40:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: case-data-l10

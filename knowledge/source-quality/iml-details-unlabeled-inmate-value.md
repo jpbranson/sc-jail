@@ -5,7 +5,7 @@ description: A record page's Inmate section ends with an unlabeled slot that is 
 tags: [iml-details, data-quality, monitoring]
 affects: IML details
 first_seen: 2026-12-08
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T14:50:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T17:40:00Z }
 sources:
   - id: details-parser
     resource: ../../src/sc_jail/iml_details.py
@@ -26,9 +26,10 @@ detail field row", because a value without a label could not be assigned to a fi
 # Latest evidence
 
 On December 8 a newly listed booking's page carried a value in this slot. Its first attempt,
-in the 23:00 UTC slot, failed, as did each hourly retry: 14 attempts through 14:03 UTC on
-December 9. The booking had no parsed record, so record-page coverage stayed one short
-(3,083 of 3,084 at 14:15 UTC) and the record-page freshness check returned 503 throughout;
+in the 23:00 UTC slot, failed, as did each hourly retry until the parser changed: 14 attempts
+through 14:03 UTC on December 9, and more until the 16:15 slot. The booking had no parsed
+record, so record-page coverage stayed one short (3,083 of 3,084 at 14:15 UTC) and the
+record-page freshness check returned 503 throughout;
 see [monitoring and limits](../operations/monitoring-and-limits.md). The rejected page was
 archived as an unparsed page each time.[^archive-2026-12-09]
 
@@ -51,9 +52,10 @@ are not re-archived. An unlabeled row in any other section is still rejected. Pr
 opaque string and do not join on it. The
 [decision](../decisions/2026-12-09-keep-unlabeled-inmate-value.md) records the alternatives.
 
-Parser version 2 is in the repository but was not deployed when this was written; until it is,
-a page with a value in this slot keeps failing and keeps the record-page check at 503 while
-the booking is on the roster.
+Parser version 2 is live since the [December 9 deployment](../deployments/2026-12-09.md). The
+17:30 UTC slot that day parsed the page that had been failing, and the record-page check
+returned 200 at 17:34 UTC with 3,085 of 3,085 pages fresh; one record then carried
+`inmate_unlabeled`.[^archive-2026-12-09]
 
 [^details-parser]: IML record-page parser, version 2
 [^archive-2026-12-09]: Collector logs, record-page manifests, and archived pages, read December 9, 2026

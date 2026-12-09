@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T14:50:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T17:40:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -171,11 +171,12 @@ sources:
   had a value in the Inmate section's
   [unlabeled slot](../source-quality/iml-details-unlabeled-inmate-value.md) and failed every
   hourly attempt with "Unrecognized IML detail field row", so coverage stayed at 3,083 of
-  3,084 and the check was still failing at 14:20 UTC on December 9. Whether Monitoring
-  opened an incident was not checked. The
+  3,084. Whether Monitoring opened an incident was not checked. The
   [December 9 decision](../decisions/2026-12-09-keep-unlabeled-inmate-value.md) keeps such a
-  value; that parser change was not deployed when this was written. A page that can never be
-  parsed keeps this check at 503 for as long as its booking is on the roster.
+  value, and the [December 9 deployment](../deployments/2026-12-09.md) made it live at 16:39
+  UTC. The page's next hourly attempt, in the 17:30 slot, parsed it, and the check returned
+  200 at 17:34 UTC, about 18.5 hours after it began failing. A page that can never be parsed
+  keeps this check at 503 for as long as its booking is on the roster.
 - **Repeat-visit backlog runbook.** When `/api/freshness/repeat_visits` stays 503 and
   collector logs show "Repeat-visit refresh deferred" or "Collector lease is too close to
   expiry": pause the `sc-jail-quarter-hour` Scheduler job, wait until

@@ -4,7 +4,7 @@ title: IML record pages
 description: IML individual detail pages for bookings on the latest complete roster, identity-checked and refreshed about daily in bounded batches.
 resource: https://imljail.shelbycountytn.gov/IML
 tags: [iml-details, iml]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T01:54:59Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T14:50:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: case-data-l10
@@ -63,4 +63,5 @@ How versions are stored is in [case-data storage](../architecture/case-data-stor
 
 - [Pages are refreshed about daily](../source-quality/iml-details-daily-refresh.md), so changes are dated when seen.
 - [Pages fill in over the first day or two](../source-quality/iml-details-fill-in.md).
+- [The Inmate section has an unlabeled slot](../source-quality/iml-details-unlabeled-inmate-value.md); a value there is kept as `inmate_unlabeled`.
 - Others are in the [source-quality log](../source-quality/index.md).

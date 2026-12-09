@@ -1,5 +1,15 @@
 # Knowledge bundle update log
 
+## 2026-12-09
+* **Creation**: Added the source-quality issue for the
+  [unlabeled value in the Inmate section](source-quality/iml-details-unlabeled-inmate-value.md)
+  and the [decision](decisions/2026-12-09-keep-unlabeled-inmate-value.md) to keep it as
+  `inmate_unlabeled` (record-page parser version 2, not yet deployed); linked both from
+  [IML record pages](sources/iml-record-pages.md).
+* **Update**: Recorded the December 8 to 9 record-page freshness failure and the collection
+  failures from November 19 to December 9 in
+  [monitoring and limits](operations/monitoring-and-limits.md).
+
 ## 2026-11-19
 * **Update**: Recorded the [November 19 deployment](deployments/2026-11-19.md), including
   its rejected first attempt, marked the [November 13 record](deployments/2026-11-13.md)

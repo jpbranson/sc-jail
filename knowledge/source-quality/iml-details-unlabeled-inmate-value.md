@@ -1,0 +1,59 @@
+---
+type: Source Quality Issue
+title: Unlabeled value in the Inmate section
+description: A record page's Inmate section ends with an unlabeled slot that is usually blank; from parser version 2 a value there is kept as `inmate_unlabeled`, and its meaning is unknown.
+tags: [iml-details, data-quality, monitoring]
+affects: IML details
+first_seen: 2026-12-08
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T14:50:00Z }
+sources:
+  - id: details-parser
+    resource: ../../src/sc_jail/iml_details.py
+    title: IML record-page parser, version 2
+  - id: archive-2026-12-09
+    resource: https://console.cloud.google.com/run?project=sc-jail-research-20260922
+    title: Collector logs, record-page manifests, and archived pages, read December 9, 2026
+---
+
+# Issue
+
+The Inmate section of an IML record page lays its fields out in two columns. Its last row has
+no label: one empty cell and one value cell spanning the rest of the row. The page does not
+say what the slot holds, so its meaning is unknown. It is normally blank, and a blank row is
+ignored. Parser version 1 rejected a page whose slot held a value, with "Unrecognized IML
+detail field row", because a value without a label could not be assigned to a field.
+
+# Latest evidence
+
+On December 8 a newly listed booking's page carried a value in this slot. Its first attempt,
+in the 23:00 UTC slot, failed, as did each hourly retry: 14 attempts through 14:03 UTC on
+December 9. The booking had no parsed record, so record-page coverage stayed one short
+(3,083 of 3,084 at 14:15 UTC) and the record-page freshness check returned 503 throughout;
+see [monitoring and limits](../operations/monitoring-and-limits.md). The rejected page was
+archived as an unparsed page each time.[^archive-2026-12-09]
+
+A random sample of 300 of the 3,083 pages archived for the December 9 roster all had the slot,
+blank. Those pages had all parsed, so the sample shows that the slot is part of the layout,
+not how often it holds a value. No other page was failing on December 9.[^archive-2026-12-09]
+
+The same section has a second unlabeled cell, under "State ID" and beside "Citizen". It was
+blank in all 300 sampled pages. The parser reads only labeled fields in a row that has any,
+so a value there would be dropped without an error; the archived page would still hold it.
+"State ID" itself was blank in all 3,083 parsed records.[^archive-2026-12-09]
+
+# Handling
+
+From parser version 2,[^details-parser] an Inmate-section row with no labeled field is not an
+error. Its non-empty cell values are kept, as published, in a list named `inmate_unlabeled` on
+the record; the key is present only when there is a value, so other records are unchanged and
+are not re-archived. An unlabeled row in any other section is still rejected. Private
+[record exports](../operations/exports.md) carry the key. No analysis uses it. Treat it as an
+opaque string and do not join on it. The
+[decision](../decisions/2026-12-09-keep-unlabeled-inmate-value.md) records the alternatives.
+
+Parser version 2 is in the repository but was not deployed when this was written; until it is,
+a page with a value in this slot keeps failing and keeps the record-page check at 503 while
+the booking is on the roster.
+
+[^details-parser]: IML record-page parser, version 2
+[^archive-2026-12-09]: Collector logs, record-page manifests, and archived pages, read December 9, 2026

@@ -162,6 +162,22 @@ def test_detail_rejects_mismatches_and_changed_layout(html):
         details.parse_detail(html, roster())
 
 
+def test_unlabeled_inmate_value_is_kept_and_rejected_in_other_sections():
+    unlabeled = '<tr><td></td><td class="bodysmall" colspan="3">TEST-UNLABELED  </td></tr>'
+    inmate_end = fields(**{"Booking #": "TEST-BK-1", "Permanent ID #": "TEST-P1", "Race": "TEST"})
+    incarceration_end = fields(**{"Commitment Date": "09/01/2026", "Current Location": "TEST"})
+    assert "inmate_unlabeled" not in details.parse_detail(detail_html(), roster())
+    record = details.parse_detail(
+        detail_html().replace(inmate_end, inmate_end + unlabeled), roster()
+    )
+    assert record["inmate_unlabeled"] == ["TEST-UNLABELED"]
+    assert record["inmate"] == details.parse_detail(detail_html(), roster())["inmate"]
+    with pytest.raises(SourceError):
+        details.parse_detail(
+            detail_html().replace(incarceration_end, incarceration_end + unlabeled), roster()
+        )
+
+
 def test_select_due_prioritizes_changes_new_and_overdue_and_cools_down_failures():
     rows = [roster(f"TEST-{i}") for i in range(5)]
     checks = {

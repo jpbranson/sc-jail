@@ -16,6 +16,7 @@
 * [Meaning of "Sentenced" on General Sessions entries](iml-details-sentenced-meaning.md) - Most General Sessions entries are marked "Sentenced", which may mean disposed rather than serving a sentence; unverified, so the profile may understate pretrial detention.
 * [Court dates change after the hearing passes](iml-details-court-date-changes.md) - Most court-date changes appear after a listed date passes, so daily refresh cannot tell a continuance from a scheduled next step.
 * [Misspelled bond type](iml-details-bond-type-spelling.md) - Record pages spell one bond type "Uknown-Contact Court Cerks Office"; it is kept as published and is not a money bond.
+* [Unlabeled value in the Inmate section](iml-details-unlabeled-inmate-value.md) - A record page's Inmate section ends with an unlabeled slot that is usually blank; from parser version 2 a value there is kept as `inmate_unlabeled`, and its meaning is unknown.
 
 # XFER jail workbook
 

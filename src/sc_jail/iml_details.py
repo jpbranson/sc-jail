@@ -130,7 +130,11 @@ def parse_detail(html, expected):
     soup = BeautifulSoup(html, "lxml")
     sections = section_tables(soup)
     rows = {name.split()[0]: section_rows(table) for name, table in sections.items()}
-    inmate = single_fields(rows["Inmate"])
+    # The Inmate section ends with a value slot that has no label and is usually blank.
+    inmate = single_fields([cells for cells in rows["Inmate"] if pairs(cells)])
+    inmate_unlabeled = [
+        text(cell) for cells in rows["Inmate"] if not pairs(cells) for cell in cells if text(cell)
+    ]
     if (
         inmate.get("Booking #") != expected["booking_number"]
         or inmate.get("Permanent ID #") != expected["permanent_id"]
@@ -183,6 +187,9 @@ def parse_detail(html, expected):
         "hearings": field_groups(rows["Hearing"], first_label="Case #"),
         "detainers": detainers,
     }
+    # Added only when present, so pages without one still equal their stored records.
+    if inmate_unlabeled:
+        record["inmate_unlabeled"] = inmate_unlabeled
     # Table order is presentation, while duplicate charges/aliases remain meaningful.
     for field in ("aliases", "charges", "bonds", "hearings", "detainers"):
         record[field].sort(key=encode)

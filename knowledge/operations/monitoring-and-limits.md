@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-19T02:37:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T17:40:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -150,6 +150,33 @@ sources:
   dashboard requests returned 200 (median 0.01 seconds, 95th percentile 1.2), and all four
   uptime checks passed from 01:46 UTC. That ties the fault to the one
   instance; its cause inside the instance was not found.
+- From the November 19 deployment to the 14:15 UTC slot on December 9 (1,968 slots), the
+  archive has no IML observation for six slots (November 20, 14:45; November 27, 15:00 and
+  15:30; November 28, 10:15 and 10:30; December 8, 14:00 UTC) and no XFER observation for
+  three (November 27, 15:30; December 2, 19:30; December 8, 14:00). Of 121 failed IML
+  attempts, 73 were [pagination shifts](../source-quality/iml-pagination-shift.md) (64 of
+  them with earlier pages changed), 38 were read timeouts, seven were an incomplete or
+  duplicated roster, and three were a short page. All 62 failed XFER attempts were "XFER
+  report size is outside the supported range"; the size is not logged, so whether the file
+  was empty or over the limit is not known. Twelve collector runs ended in HTTP 500 on a
+  Cloud Storage 20-second read timeout, none before November 29 and two a day on December 7,
+  8, and 9; the one traced (December 9, 10:30) was the `public/index.json` write after the
+  population was committed, and the retry published it. The collector also returned ten
+  HTTP 429s, not investigated. The dashboard logged "Previously available index is missing"
+  eight times (November 20, 24, and 29, December 3 twice, 6, 8, and 9), also not
+  investigated. There were no 504s, no deferred repeat-visit refreshes, no lease refusals,
+  and no "Slow read of" warnings.
+- From the 23:00 UTC slot on December 8 the record-page check returned 503 while population,
+  court-report, and repeat-visit collection stayed healthy. One newly listed booking's page
+  had a value in the Inmate section's
+  [unlabeled slot](../source-quality/iml-details-unlabeled-inmate-value.md) and failed every
+  hourly attempt with "Unrecognized IML detail field row", so coverage stayed at 3,083 of
+  3,084. Whether Monitoring opened an incident was not checked. The
+  [December 9 decision](../decisions/2026-12-09-keep-unlabeled-inmate-value.md) keeps such a
+  value, and the [December 9 deployment](../deployments/2026-12-09.md) made it live at 16:39
+  UTC. The page's next hourly attempt, in the 17:30 slot, parsed it, and the check returned
+  200 at 17:34 UTC, about 18.5 hours after it began failing. A page that can never be parsed
+  keeps this check at 503 for as long as its booking is on the roster.
 - **Repeat-visit backlog runbook.** When `/api/freshness/repeat_visits` stays 503 and
   collector logs show "Repeat-visit refresh deferred" or "Collector lease is too close to
   expiry": pause the `sc-jail-quarter-hour` Scheduler job, wait until

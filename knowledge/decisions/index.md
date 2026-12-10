@@ -1,3 +1,7 @@
+# 2026-12-09
+
+* [Keep an unlabeled Inmate-section value instead of rejecting the page](2026-12-09-keep-unlabeled-inmate-value.md) - A record page with a value in the Inmate section's unlabeled slot is parsed and the value kept as `inmate_unlabeled`; unlabeled rows in other sections are still rejected.
+
 # 2026-11-19
 
 * [Serve the held index while a dashboard reload waits](2026-11-19-serve-held-index-during-reload.md) - While one dashboard request reloads the public index, other requests use the index already held, and the dashboard runs on 1 vCPU and accepts four requests at once, so a slow storage read no longer blocks pages and charts.

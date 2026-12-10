@@ -1,10 +1,11 @@
 # Current
 
-* [November 19 deployment](2026-11-19.md) - Image from fix/dashboard-cached-reload at 6185700 that serves the held index during a dashboard reload and runs the dashboard on 1 vCPU with concurrency 4; the current deployment as of November 19, 2026.
-* [Retained images and rollback](retained-images.md) - Which container images remain available for rollback under the image cleanup policy, as recorded after the November 19 deployment.
+* [December 9 deployment](2026-12-09.md) - Image from fix/unlabeled-inmate-value at 903eb7d that keeps an unlabeled Inmate-section value instead of rejecting the record page; the current deployment as of December 9, 2026.
+* [Retained images and rollback](retained-images.md) - Which container images remain available for rollback under the image cleanup policy, as recorded after the December 9 deployment.
 
 # Superseded
 
+* [November 19 deployment](2026-11-19.md) - Image from fix/dashboard-cached-reload at 6185700 that serves the held index during a dashboard reload and runs the dashboard on 1 vCPU with concurrency 4; the deployment from November 19 to December 9, 2026.
 * [November 13 deployment](2026-11-13.md) - Image from main at da316ed that resumes an IML roster scan after a verified roster change; the deployment from November 13 to November 19, 2026.
 * [November 11 deployment](2026-11-11.md) - Image from main at e37682f that publishes supplement results before the repeat-visit refresh and bounds its history replay; the deployment from November 11 to November 13, 2026.
 

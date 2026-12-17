@@ -5,7 +5,7 @@ description: The XFER jail workbook is regenerated about every two hours, indepe
 tags: [xfer, data-quality]
 affects: XFER jail workbook
 first_seen: 2026-09-19
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-17T10:20:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l20
@@ -24,6 +24,12 @@ Regenerated about every two hours (about 34 minutes past the hour), independentl
 135 versions from Sept 19 07:34 to Sept 30 13:34 UTC; median 120 minutes apart (116 to 239),
 mostly 33 or 34 minutes past the hour (Sept 30 reconciliation). The first 80 versions, to
 Sept 25 23:34 UTC, showed the same spacing.
+
+From Dec 9 to Dec 17, all 13 polls rejected with "XFER report size is outside the supported
+range" began 32 to 34 minutes past an odd UTC hour, and 57 of the 62 from Nov 19 to Dec 9 were
+recorded 32 to 35 minutes past an odd hour. The listing probably shows the file while it is
+being rewritten; the listed size is not logged, and the retry a minute later succeeds
+([monitoring and limits](../operations/monitoring-and-limits.md)).
 
 # Handling
 

@@ -1,5 +1,12 @@
 # Knowledge bundle update log
 
+## 2026-12-17
+* **Update**: Recorded the collection failures from December 9 to 17 in
+  [monitoring and limits](operations/monitoring-and-limits.md): the December 10 county IML
+  outage, the rise in `public/index.json` write timeouts, and the December 17 record-page
+  failure. Added the timing of rejected XFER polls to the
+  [workbook regeneration issue](source-quality/xfer-two-hour-regeneration.md).
+
 ## 2026-12-09
 * **Update**: Recorded the [December 9 deployment](deployments/2026-12-09.md) of the
   record-page parser change, marked the [November 19 record](deployments/2026-11-19.md)

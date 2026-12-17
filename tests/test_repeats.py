@@ -17,7 +17,7 @@ from sc_jail.repeats import (
     refresh_repeat_visits,
     summarize_visits,
 )
-from sc_jail.storage import LocalStore, read_json, write_json
+from sc_jail.storage import INDEX_KEY, LocalStore, read_json, write_json
 
 NOW = datetime(2026, 9, 21, 13, tzinfo=timezone.utc)
 
@@ -195,7 +195,7 @@ def test_collector_refreshes_repeats_and_preserves_them_on_failure(tmp_path, mon
     monkeypatch.setattr(supplemental, "collect_supplements", lambda *a, **kw: {})
     result = pipeline.collect_all(Config(), store, now=lambda: NOW)
     assert result["status"] == "success"
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert index["repeat_visits"]["repeat_people"] == 1
     assert index["repeat_visits"]["bookings_seen"] == 2
 
@@ -206,7 +206,7 @@ def test_collector_refreshes_repeats_and_preserves_them_on_failure(tmp_path, mon
     later = NOW + timedelta(minutes=15)
     result = pipeline.collect_all(Config(), store, now=lambda: later)
     assert result["sources"]["iml"]["status"] == "success"
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert index["repeat_visits"]["repeat_people"] == 1
     assert "delayed" in index["repeat_visits"]["error"]
     assert index["sources"]["iml"]["last_success"] == later.isoformat()

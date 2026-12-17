@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from sc_jail.config import Config
-from sc_jail.storage import LocalStore, write_json
+from sc_jail.storage import INDEX_KEY, LEGACY_INDEX_KEY, LocalStore, write_json
 from sc_jail.web import create_app, create_collector_app, source_health
 
 CHICAGO = ZoneInfo("America/Chicago")
@@ -66,7 +66,7 @@ def test_dashboard_marks_refresh_regions_and_chart_versions(tmp_path, monkeypatc
 
     monkeypatch.setattr("sc_jail.web.time.monotonic", lambda: 100.0)
     store = LocalStore(tmp_path)
-    version = write_json(store, "public/index.json", {"sources": {}})
+    version = write_json(store, INDEX_KEY, {"sources": {}})
     app = create_app(Config(), store)
     page = BeautifulSoup(app.test_client().get("/").data, "html.parser")
     regions = [region["data-refresh"] for region in page.select("[data-refresh]")]
@@ -78,7 +78,7 @@ def test_dashboard_marks_refresh_regions_and_chart_versions(tmp_path, monkeypatc
     first = {plot["data-version"] for plot in page.select("img.plot-live")}
     assert len(first) == 1
 
-    write_json(store, "public/index.json", {"sources": {}, "updated_at": "new"}, expected=version)
+    write_json(store, INDEX_KEY, {"sources": {}, "updated_at": "new"}, expected=version)
     monkeypatch.setattr("sc_jail.web.time.monotonic", lambda: 200.0)
     page = BeautifulSoup(app.test_client().get("/").data, "html.parser")
     second = {plot["data-version"] for plot in page.select("img.plot-live")}
@@ -108,7 +108,7 @@ def test_public_data_does_not_include_archived_personal_data(tmp_path):
 
 def test_corrupt_index_returns_unavailable_not_zero(tmp_path):
     store = LocalStore(tmp_path)
-    store.write("public/index.json", b"broken")
+    store.write(INDEX_KEY, b"broken")
     client = create_app(Config(), store).test_client()
     assert client.get("/").status_code == 503
     assert b"Data temporarily unavailable" in client.get("/").data
@@ -171,7 +171,7 @@ def test_repeat_charts_and_api_render_aggregate_values(tmp_path):
          "incarceration": {"Commitment Date": "01/05/2026"}},
     ], stamp)
     summary = summarize_visits(registry)
-    write_json(store, "public/index.json", {"sources": {}, "repeat_visits": summary})
+    write_json(store, INDEX_KEY, {"sources": {}, "repeat_visits": summary})
     write_json(store, "private/analytics/repeat-visits.json.gz", registry)
     client = create_app(Config(), store).test_client()
     assert b"Visits per returning person" in client.get("/").data
@@ -190,7 +190,7 @@ def test_coverage_panel_and_api_are_aggregate_only(tmp_path):
     now = datetime.now(timezone.utc).isoformat()
     write_json(
         store,
-        "public/index.json",
+        INDEX_KEY,
         {
             "sources": {},
             "supplements": {
@@ -233,7 +233,7 @@ def test_warm_index_survives_storage_outage_with_warning_and_backoff(tmp_path, m
 
     store = LocalStore(tmp_path)
     stamp = datetime.now(timezone.utc).isoformat()
-    write_json(store, "public/index.json", {"sources": {"iml": {
+    write_json(store, INDEX_KEY, {"sources": {"iml": {
         "last_success": stamp, "current": {"population": 3210},
     }}})
     clock = [100.0]
@@ -257,13 +257,34 @@ def test_warm_index_survives_storage_outage_with_warning_and_backoff(tmp_path, m
         assert len(reads) == 1
     clock[0] = 162
     assert "X-Data-Stale" not in client.get("/").headers
-    assert read_json(store, "public/index.json")[0]["sources"]["iml"]["current"]["population"] == 3210
+    assert read_json(store, INDEX_KEY)[0]["sources"]["iml"]["current"]["population"] == 3210
+
+
+def test_dashboard_uses_the_legacy_index_only_until_it_holds_the_gzipped_one(tmp_path, monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr("sc_jail.web.time.monotonic", lambda: clock[0])
+    store = LocalStore(tmp_path)
+    write_json(store, LEGACY_INDEX_KEY, {"sources": {"iml": {"current": {"population": 1}}}})
+    client = create_app(Config(), store).test_client()
+
+    def status():
+        clock[0] += 31
+        response = client.get("/api/status")
+        return response.json["iml"]["current"]["population"], response.headers.get("X-Data-Stale")
+
+    # Waiting for the collector's first gzipped write is not a storage failure.
+    assert status() == (1, None)
+    assert status() == (1, None)
+    write_json(store, INDEX_KEY, {"sources": {"iml": {"current": {"population": 2}}}})
+    assert status() == (2, None)
+    store.path(INDEX_KEY).unlink()
+    assert status() == (2, "true")
 
 
 def slow_index_store(tmp_path, monkeypatch):
     """A store whose reads wait until released, as a stalled Cloud Storage read does."""
     store = LocalStore(tmp_path)
-    write_json(store, "public/index.json", {"sources": {"iml": {"current": {"population": 3210}}}})
+    write_json(store, INDEX_KEY, {"sources": {"iml": {"current": {"population": 3210}}}})
     reading, release, finished = threading.Event(), threading.Event(), []
     read = store.read
 
@@ -323,12 +344,12 @@ def test_chart_cache_uses_version_and_width_buckets(tmp_path, monkeypatch):
     monkeypatch.setattr("sc_jail.web.time.monotonic", lambda: clock[0])
     monkeypatch.setattr("sc_jail.charts.make_chart", lambda *a, **kw: calls.append(a) or "<svg/>")
     store = LocalStore(tmp_path)
-    version = write_json(store, "public/index.json", {"sources": {}})
+    version = write_json(store, INDEX_KEY, {"sources": {}})
     client = create_app(Config(), store).test_client()
     client.get("/chart/population.svg?width=1000")
     client.get("/chart/population.svg?width=1001&retry=ignored&v=ignored")
     assert len(calls) == 1
-    write_json(store, "public/index.json", {"sources": {}, "updated_at": "changed"}, expected=version)
+    write_json(store, INDEX_KEY, {"sources": {}, "updated_at": "changed"}, expected=version)
     clock[0] = 131
     client.get("/chart/population.svg?width=1000")
     assert len(calls) == 2
@@ -357,7 +378,7 @@ def test_coverage_backlog_is_not_reported_as_complete():
 def test_freshness_health_for_the_project_tracker(tmp_path):
     store = LocalStore(tmp_path)
     fresh = datetime.now(timezone.utc).isoformat()
-    write_json(store, "public/index.json", {
+    write_json(store, INDEX_KEY, {
         "sources": {name: {"last_success": fresh, "current": {}} for name in ("iml", "xfer")},
         "supplements": {"iml_details": {"last_success": fresh, "current": {"eligible": 3200, "fresh": 3200}},
                         "xfer_courts": {"last_success": fresh, "current": {"pending": 0}}},
@@ -378,7 +399,7 @@ def test_freshness_health_grades_each_product_without_changing_the_status_code(t
     store = LocalStore(tmp_path)
     now = datetime.now(timezone.utc)
     fresh, old = now.isoformat(), (now - timedelta(hours=2)).isoformat()
-    write_json(store, "public/index.json", {
+    write_json(store, INDEX_KEY, {
         "sources": {"iml": {"last_success": fresh, "error": "timeout", "current": {}},
                     "xfer": {"last_success": old, "current": {}}},
         "supplements": {"iml_details": {"last_success": fresh,
@@ -398,7 +419,7 @@ def test_freshness_health_grades_each_product_without_changing_the_status_code(t
 
 def test_forecast_charts_and_values_render_from_history(tmp_path):
     store = LocalStore(tmp_path)
-    write_json(store, "public/index.json", {"sources": {
+    write_json(store, INDEX_KEY, {"sources": {
         "iml": {"history": daily_history(24)}, "xfer": {"history": daily_history(5)}}})
     client = create_app(Config(), store).test_client()
     page = client.get("/").data

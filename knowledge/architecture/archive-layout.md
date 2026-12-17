@@ -3,7 +3,7 @@ type: Reference
 title: Archive layout and meaning
 description: The data/ (or bucket) layout of public index, private checkpoints, observations, blobs, court reports, analytics, repairs, and failure records, and what it retains.
 tags: [storage, privacy, provenance]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-15T16:50:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-17T11:00:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: readme-l157
@@ -24,7 +24,8 @@ sources:
 
 ```text
 data/
-  public/index.json                 # aggregate dashboard index, latest 90 days
+  public/index.json.gz              # aggregate dashboard index, latest 90 days, gzipped
+  public/index.json                 # the index from before it was gzipped; read only until the gzipped one exists
   private/checkpoints/*.json.gz     # latest normalized state and cumulative seen IDs
   private/observations/...          # quarter-hour manifests: change logs, checkpoint references
   private/blobs/...                 # compressed originals and checkpoint data

@@ -13,7 +13,7 @@ from .history import (
     restore_observation,
 )
 from .pipeline import delta_metrics
-from .storage import read_json, write_json
+from .storage import INDEX_KEY, LEGACY_INDEX_KEY, read_index, read_json, write_json
 from .xfer import is_heading_record
 
 MARKER = "private/maintenance/xfer-headers.json"
@@ -59,9 +59,10 @@ def repair_xfer_headers(store):
                 store.write(backup_key(key), raw, create_only=True)
                 if store.read(backup_key(key))[0] != raw:
                     raise HistoryError("XFER repair backup conflicts with original")
-            public, _ = store.read("public/index.json")
-            if public is not None:
-                store.write(BACKUP + "public-index.json", public, create_only=True)
+            for key in (INDEX_KEY, LEGACY_INDEX_KEY):
+                public, _ = store.read(key)
+                if public is not None:
+                    store.write(BACKUP + key.replace("/", "-"), public, create_only=True)
             marker["phase"] = "rewrite"
             marker_version = write_json(store, MARKER, marker, expected=marker_version)
         original = OriginalArchive(store, marker["keys"])
@@ -119,12 +120,12 @@ def repair_xfer_headers(store):
             if checkpoint.get("slot", "") > new_previous["slot"]:
                 raise HistoryError("XFER cache advanced during repair")
             write_json(store, checkpoint_key, new_previous, expected=version)
-            index, index_version = read_json(store, "public/index.json", {"sources": {}})
+            index, index_version = read_index(store, {"sources": {}})
             source = index["sources"].get("xfer")
             if source:
                 source["history"] = [points.get(p["slot"], p) for p in source["history"]]
                 source["current"] = points[new_previous["slot"]]
-                write_json(store, "public/index.json", index, expected=index_version)
+                write_json(store, INDEX_KEY, index, expected=index_version)
             report["latest_population"] = len(new_previous["active_ids"])
             report["latest_charge_rows"] = len(new_previous["state"]["records"])
         marker.update(phase="complete", report=report)

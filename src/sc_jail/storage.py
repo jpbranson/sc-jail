@@ -15,6 +15,10 @@ from filelock import FileLock, Timeout
 
 log = logging.getLogger(__name__)
 
+INDEX_KEY = "public/index.json.gz"
+LEGACY_INDEX_KEY = "public/index.json"
+
+
 class Conflict(RuntimeError):
     pass
 
@@ -148,6 +152,7 @@ class GCSStore:
             except NotFound:
                 pass
         try:
+            started = time.monotonic()
             blob.upload_from_string(
                 content,
                 content_type="application/octet-stream",
@@ -155,6 +160,9 @@ class GCSStore:
                 timeout=20,
                 retry=self._retry,
             )
+            elapsed = time.monotonic() - started
+            if elapsed > 5:
+                log.warning("Slow write of %s: %.1fs for %d bytes", key, elapsed, len(content))
             return blob.generation
         except PreconditionFailed as exc:
             if create_only:
@@ -228,6 +236,18 @@ def write_json(store, key, value, *, expected=None, create_only=False):
     if key.endswith(".gz"):
         raw = gzip.compress(raw, mtime=0)
     return store.write(key, raw, expected=expected, create_only=create_only)
+
+
+def read_index(store, default=None, *, reader=read_json, legacy=True):
+    """Return the public index and the version its next write must expect.
+
+    An archive from before the index was gzipped holds only the legacy key. Its content is
+    returned without a version, so the first write creates the gzipped key.
+    """
+    value, version = reader(store, INDEX_KEY, default)
+    if version is None and legacy:
+        value, _ = reader(store, LEGACY_INDEX_KEY, default)
+    return value, version
 
 
 def archive_blob(store, name, content):

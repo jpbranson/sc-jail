@@ -1,10 +1,11 @@
+import gzip
 import time
 from datetime import datetime, timezone
 
 from sc_jail import pipeline, supplemental
 from sc_jail.config import Config
 from sc_jail.http import SourceError
-from sc_jail.storage import LocalStore, read_json
+from sc_jail.storage import INDEX_KEY, LocalStore, read_json
 
 NOW = datetime(2026, 9, 19, 8, tzinfo=timezone.utc)
 
@@ -27,7 +28,7 @@ def test_population_commits_before_supplements_and_failures_do_not_erase_it(tmp_
     seen = []
 
     def courts(*args, **kwargs):
-        public, _ = read_json(store, "public/index.json")
+        public, _ = read_json(store, INDEX_KEY)
         assert public["sources"]["iml"]["current"]["population"] == 1
         assert public["sources"]["xfer"]["current"]["population"] == 1
         seen.append("courts")
@@ -47,10 +48,10 @@ def test_population_commits_before_supplements_and_failures_do_not_erase_it(tmp_
     result = pipeline.collect_all(Config(), store, now=lambda: NOW)
     assert result["status"] == "success"
     assert seen == ["courts", "details"]
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert index["sources"]["xfer"]["current"]["population"] == 1
     assert index["supplements"]["xfer_courts"]["error"] == "Synthetic court outage"
-    assert b"PRIVATE SYNTHETIC" not in store.read("public/index.json")[0]
+    assert b"PRIVATE SYNTHETIC" not in gzip.decompress(store.read(INDEX_KEY)[0])
 
 
 def test_deadline_defers_supplements_without_network(tmp_path):

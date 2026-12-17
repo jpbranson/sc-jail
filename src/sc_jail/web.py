@@ -13,7 +13,7 @@ from flask import Flask, Response, jsonify, render_template, request
 
 from . import forecast
 from .pipeline import collect_all, empty_index
-from .storage import Conflict, read_json
+from .storage import Conflict, read_index
 
 CHICAGO = ZoneInfo("America/Chicago")
 LABELS = {"iml": "IML roster: people", "xfer": "In-jail report: bookings"}
@@ -96,7 +96,9 @@ def create_app(config, store):
         try:
             if time.monotonic() >= cache["next_attempt"]:
                 try:
-                    data, version = read_json(store, "public/index.json")
+                    # Only an instance that has not yet held the gzipped index may use the
+                    # legacy one: a later miss must keep the held index, not go back in time.
+                    data, version = read_index(store, legacy=cache["version"] is None)
                     if data is None:
                         if cache["data"] is not None:
                             raise ValueError("Previously available index is missing")

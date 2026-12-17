@@ -228,7 +228,9 @@ sources:
   quarter hour. The collector also returned one HTTP 429 (December 14, 17:47 UTC, a second Scheduler
   request while the 17:45 run was in progress), and the dashboard logged "Previously
   available index is missing" three times (December 12, 13, and 16) and no "Slow read of"
-  warning; neither was investigated further.
+  warning; neither was investigated further. The
+  [December 17 decision](../decisions/2026-12-17-gzip-public-index.md) stores the index
+  gzipped, at about a tenth of the size; it was not deployed when this was written.
 - The record-page check also returned 503 on December 13 between 08:22 and 10:19 UTC (read
   timeouts on record pages) and on December 17 from 06:03 to 07:02 UTC. On December 17 one
   page failed with "IML detail identity does not match its roster entry" in the 06:00 slot

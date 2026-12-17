@@ -5,8 +5,8 @@ import pytest
 from sc_jail.config import Config
 from sc_jail.history import reconstruct_state
 from sc_jail.pipeline import collect_all
-from sc_jail.repair import MARKER, backup_key, repair_xfer_headers
-from sc_jail.storage import LocalStore, read_json
+from sc_jail.repair import BACKUP, MARKER, backup_key, repair_xfer_headers
+from sc_jail.storage import INDEX_KEY, LocalStore, read_json
 from sc_jail.xfer import REQUIRED, is_heading_record
 
 NOW = datetime(2026, 9, 19, 8, tzinfo=timezone.utc)
@@ -39,7 +39,9 @@ def test_repair_corrects_all_counts_preserves_duplicates_and_originals(tmp_path)
     store = LocalStore(tmp_path)
     keys = seed(store)
     originals = {k: store.read(k)[0] for k in keys}
+    index_before = store.read(INDEX_KEY)[0]
     result = repair_xfer_headers(store)
+    assert store.read(BACKUP + "public-index.json.gz")[0] == index_before
     assert result["heading_rows_removed"] == 9
     assert result["latest_population"] == 1
     for key in keys:
@@ -48,7 +50,7 @@ def test_repair_corrects_all_counts_preserves_duplicates_and_originals(tmp_path)
         assert not any(is_heading_record(r) for r in state["records"])
         assert state["active_ids"] == ["TEST-01"]
         assert store.read(backup_key(key))[0] == originals[key]
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     for i, point in enumerate(index["sources"]["xfer"]["history"]):
         assert point["population"] == 1 and point["people_or_bookings_seen"] == 1
         assert point["charge_rows"] == 2

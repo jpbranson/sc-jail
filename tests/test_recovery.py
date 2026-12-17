@@ -7,10 +7,10 @@ from sc_jail.archive import rebuild_index
 from sc_jail.config import Config
 from sc_jail.history import observation_key
 from sc_jail.pipeline import collect_all
-from sc_jail.storage import LocalStore, read_json
+from sc_jail.storage import INDEX_KEY, LocalStore, read_json
 
 
-@pytest.mark.parametrize("failure_key", ["private/checkpoints/iml.json.gz", "public/index.json"])
+@pytest.mark.parametrize("failure_key", ["private/checkpoints/iml.json.gz", INDEX_KEY])
 def test_next_slot_reconciles_committed_work_and_seen_ids(tmp_path, monkeypatch, failure_key):
     store = LocalStore(tmp_path)
     collect_all(Config(), store, adapters={"iml": lambda *_: payload(("A",))}, now=lambda: NOW)
@@ -29,12 +29,12 @@ def test_next_slot_reconciles_committed_work_and_seen_ids(tmp_path, monkeypatch,
             collect_all(Config(), store, adapters={"iml": lambda *_: payload(("B",))},
                         now=lambda: NOW + timedelta(minutes=15))
         except OSError:
-            assert failure_key == "public/index.json"
+            assert failure_key == INDEX_KEY
     result = collect_all(Config(), store, adapters={"iml": lambda *_: payload(("A",))},
                          now=lambda: NOW + timedelta(minutes=30))
     assert result["status"] == "success"
     cache, _ = read_json(store, "private/checkpoints/iml.json.gz")
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert cache["seen_ids"] == ["A", "B"]
     assert len(index["sources"]["iml"]["history"]) == 3
     assert index["sources"]["iml"]["current"]["people_or_bookings_seen"] == 2
@@ -74,11 +74,11 @@ def test_public_index_recovery_and_explicit_rebuild_preserve_archive(tmp_path):
         collect_all(Config(), store, adapters={"iml": lambda *_: payload()},
                     now=lambda: NOW + timedelta(minutes=15 * n))
     originals = {k: store.read(k)[0] for k in store.keys("private/observations/")}
-    _, version = store.read("public/index.json")
-    store.write("public/index.json", b"not json", expected=version)
+    _, version = store.read(INDEX_KEY)
+    store.write(INDEX_KEY, b"not json", expected=version)
     collect_all(Config(), store, adapters={"iml": lambda *_: payload()},
                 now=lambda: NOW + timedelta(minutes=30))
-    assert len(read_json(store, "public/index.json")[0]["sources"]["iml"]["history"]) == 3
+    assert len(read_json(store, INDEX_KEY)[0]["sources"]["iml"]["history"]) == 3
     with store.lease(renewable=True):
         rebuilt = rebuild_index(store, now=NOW + timedelta(minutes=30))
     assert len(rebuilt["sources"]["iml"]["history"]) == 3

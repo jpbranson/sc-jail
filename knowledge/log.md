@@ -6,6 +6,9 @@
   outage, the rise in `public/index.json` write timeouts, and the December 17 record-page
   failure. Added the timing of rejected XFER polls to the
   [workbook regeneration issue](source-quality/xfer-two-hour-regeneration.md).
+* **Creation**: Added the [decision](decisions/2026-12-17-gzip-public-index.md) to store the
+  public index gzipped under a new key, and updated the
+  [archive layout](architecture/archive-layout.md).
 
 ## 2026-12-09
 * **Update**: Recorded the [December 9 deployment](deployments/2026-12-09.md) of the

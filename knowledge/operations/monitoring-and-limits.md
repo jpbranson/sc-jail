@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T19:32:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T20:22:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -280,7 +280,9 @@ sources:
   a storage failure. One retry a minute after a timeout answered 409 (December 20, 23:33
   UTC), as on December 10 and 15. The index stopped growing as expected: the daily backups
   show 67 KB a day through December 18 and 4 to 11 KB a day after, at 5.58 MiB on December
-  21, so the timeouts continue at a steady size. The gzip change was still not deployed. The
+  21, so the timeouts continue at a steady size. The gzip change was not deployed in this
+  window; the [December 21 deployment](../deployments/2026-12-21.md) made it live at 20:14
+  UTC. The
   collector also returned eight HTTP 429s, each a second Scheduler request while a run was in
   progress. There were no 504s and no lease refusals. The dashboard logged no "Previously
   available index is missing", no "Slow read of" warning, and no 429 or 504.

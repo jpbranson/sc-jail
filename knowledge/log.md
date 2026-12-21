@@ -1,5 +1,11 @@
 # Knowledge bundle update log
 
+## 2026-12-21
+* **Update**: Recorded the collection failures from December 17 to 21 in
+  [monitoring and limits](operations/monitoring-and-limits.md): the IML site's read timeouts
+  about every five hours from December 18, the slots lost to overrunning retries, and the
+  `public/index.json` write timeouts that continue after the index stopped growing.
+
 ## 2026-12-17
 * **Update**: Recorded the collection failures from December 9 to 17 in
   [monitoring and limits](operations/monitoring-and-limits.md): the December 10 county IML

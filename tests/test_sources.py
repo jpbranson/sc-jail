@@ -256,6 +256,7 @@ def test_iml_discards_in_flight_pages_after_a_changed_total(monkeypatch):
 
     before, after = list(range(1, 10)), list(range(1, 11))
     seen, lock = [], threading.Lock()
+    stale_sent = threading.Event()
 
     class Session:
         def __init__(self, *args, **kwargs):
@@ -272,10 +273,15 @@ def test_iml_discards_in_flight_pages_after_a_changed_total(monkeypatch):
                 return SimpleNamespace(text="form")
             data = kwargs["data"]
             offset = 1 if data["flow_action"] == "searchbyid" else int(data["currentStart"])
+            if offset == 7:
+                # Without this wait the scan can cancel the offset-9 request before it is sent.
+                assert stale_sent.wait(2)
             # Offset 7 first sees the new total while offset 9, in the same batch, is stale.
             with lock:
                 ids = after if offset < 7 and offset in seen or offset == 7 or 9 in seen else before
                 seen.append(offset)
+            if offset == 9:
+                stale_sent.set()
             return SimpleNamespace(text=page(offset, len(ids), ids[offset - 1:offset + 1]))
 
     monkeypatch.setattr(iml, "SourceHTTP", Session)

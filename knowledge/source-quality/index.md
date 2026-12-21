@@ -7,6 +7,7 @@
 * [Release date withdrawn and relisted](iml-release-date-relisted.md) - IML can withdraw a listed release date and list it again later, so the panel keeps every release-date change.
 * [Roster lists recently released bookings](iml-lists-recent-releases.md) - The IML roster also lists recently released bookings with their release date, so the population counts only blank or future release dates.
 * [Server error page served as HTTP 200](iml-server-error-page.md) - The IML server can answer every request with a Java stack trace and HTTP 200; the scan is rejected and reported as an IML server error naming only the exception class.
+* [Roster stalls about every five hours](iml-five-hour-stalls.md) - Since December 18, 2026 the IML site stops answering roster page requests about every five hours, usually for 15 to 60 minutes and at most three hours, leaving gaps of 30 to 105 minutes in the roster series.
 * [Missed roster slots before the cloud cutover](iml-local-missed-slots.md) - Before the September 22 cloud cutover, local collection missed roughly one IML roster slot in five.
 
 # IML record pages

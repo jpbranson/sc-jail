@@ -1,6 +1,9 @@
 # Knowledge bundle update log
 
 ## 2026-12-21
+* **Creation**: Added the source-quality issue for the
+  [IML roster stalls about every five hours](source-quality/iml-five-hour-stalls.md) since
+  December 18, and linked it from [monitoring and limits](operations/monitoring-and-limits.md).
 * **Update**: Recorded the [December 21 deployment](deployments/2026-12-21.md) of the gzipped
   public index, including its failed first build, marked the
   [December 9 record](deployments/2026-12-09.md) superseded, and updated

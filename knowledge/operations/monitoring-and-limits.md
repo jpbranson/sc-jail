@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T20:22:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T22:00:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -248,7 +248,7 @@ sources:
   apart through 04:50 on December 21, with pagination shifts instead of timeouts in the
   02:00 slot on December 19. They lasted up to 41 minutes, except 08:01 to 10:40 on December
   20, 08:13 to 12:07 on December 21, and 73 minutes from 15:01 on December 21. The cause is
-  not known. XFER, on another county host, had no read timeout. One IML read timeout at
+  not known ([source-quality issue](../source-quality/iml-five-hour-stalls.md)). XFER, on another county host, had no read timeout. One IML read timeout at
   about 05:30 UTC on each day from December 11 predates this; earlier days were not checked.
   Of 137 failed IML attempts (32.4 per 100 slots, against 9.5), 92 were county
   read timeouts (49 on the opening search, 41 on a roster page, and two on the re-read after

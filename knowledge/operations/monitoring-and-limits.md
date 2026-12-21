@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T17:40:00Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T19:32:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -177,6 +177,113 @@ sources:
   UTC. The page's next hourly attempt, in the 17:30 slot, parsed it, and the check returned
   200 at 17:34 UTC, about 18.5 hours after it began failing. A page that can never be parsed
   keeps this check at 503 for as long as its booking is on the roster.
+- From the 14:15 UTC slot on December 9 to the 09:30 UTC slot on December 17 (750 slots), the
+  archive has no IML observation for 48 slots and no XFER observation for seven. Thirty-seven
+  of the IML slots (December 10, 07:15 to 16:15 UTC) were a county outage: the IML site
+  answered `/IML` with HTTP 503 on all 189 attempts from 07:15 to 16:36 UTC, and the 16:30
+  slot succeeded on a retry. The overall check returned 503 from 07:16 to 16:41 UTC, the
+  record-page check from 07:17 to 18:04, and the repeat-visit check from 08:02 to 16:43, a
+  genuine alert. The other 11 IML slots (December 10, 22:45; December 11, 00:15, 00:30,
+  15:00, 15:15, 16:30, and 19:30; December 13, 08:30, 08:45, 09:00, and 11:15) and the seven
+  XFER slots (December 10, 22:45; December 11, 00:30, 15:15, 16:30, 19:15, and 19:30;
+  December 13, 11:15) were missed after retries: pagination shifts on December 11 at 15:00,
+  county read timeouts on December 13, and slow scans or storage timeouts on the rest. Six
+  slots lost both sources because Scheduler did not start them while the previous slot's
+  retries were still running; two third attempts (December 11, 00:35 and 19:30) arrived past
+  their quarter hour and were answered at once as expired. Outside the outage, the overall
+  check stayed at 503 for 27 to 45 minutes four times (December 11 from 00:24, 15:04, and
+  19:24; December 13 from 08:34). Whether Monitoring opened incidents was not checked.
+- In the same window, 71 IML attempts failed outside the outage (9.5 per 100 slots, against
+  6.1 in the previous window): 34
+  [pagination shifts](../source-quality/iml-pagination-shift.md) (32 with earlier pages
+  changed), 27 county read timeouts (16 on December 13, 05:30 to 21:30 UTC), three incomplete
+  or duplicated rosters, two scans that reached the 420-second budget, one short page, and
+  four that were storage failures on an index write (below). Of 19 failed XFER attempts (2.5
+  per 100 slots, against 3.2), 13 were "XFER report size is outside the supported range",
+  three were read timeouts, two reached the time budget, and one download differed in size
+  from the listing. All 13 size failures began 32 to 34 minutes past an odd UTC hour, when
+  the county [regenerates the workbook](../source-quality/xfer-two-hour-regeneration.md),
+  and 57 of the previous window's 62 were recorded 32 to 35 minutes past an odd hour, so the
+  file is probably listed while it is being rewritten; the size is still not logged. The
+  repeat-visit refresh was deferred by the execution budget four times (December 10, 22:24;
+  December 11, 00:24, 00:54, and 16:24) and caught up without the runbook. There were no 504s
+  and no lease refusals.
+- In the same window, 41 writes of `public/index.json` hit Cloud Storage's 20-second read
+  timeout, and no other object's write did. Thirty-nine ended the run in HTTP 500 (5.2 per
+  100 slots, against 12 runs and 0.6 in the previous window; one to eleven a day): 29 after
+  a source, six after the supplements, and four after the repeat-visit refresh. Two were on
+  a retry that found its source already collected and were recorded as a failed attempt.
+  The index is 5.5 MiB, uploaded uncompressed about four times a run; the next largest
+  uploads, the record-page checkpoint and the largest archived originals, are about 1 MiB.
+  The timeouts were spread over seven collector instances, and the storage client does not
+  retry a read timeout, so one 20-second wait ends the run. Why the upload exceeds 20
+  seconds is not known. The index's history began on September 19, so it reaches its 90-day
+  limit on December 18 and should then stop growing. Twice (December 10, 18:49 and December 15, 17:34 UTC) the retry a minute after a
+  timeout read the index and, three seconds later, had its own index write refused with
+  HTTP 412. Nothing else writes the index during a run, which suggests the timed-out upload
+  was applied only once the instance was serving a request again. Those two runs answered
+  409 and the next retry, two minutes later, succeeded. One storage read also failed
+  (December 10, 13:45), delaying one repeat-visit refresh. One of the six slots that lost
+  both sources (December 10, 22:45) followed such a timeout, whose retry overran the
+  quarter hour. The collector also returned one HTTP 429 (December 14, 17:47 UTC, a second Scheduler
+  request while the 17:45 run was in progress), and the dashboard logged "Previously
+  available index is missing" three times (December 12, 13, and 16) and no "Slow read of"
+  warning; neither was investigated further. The
+  [December 17 decision](../decisions/2026-12-17-gzip-public-index.md) stores the index
+  gzipped, at about a tenth of the size; it was not deployed when this was written.
+- The record-page check also returned 503 on December 13 between 08:22 and 10:19 UTC (read
+  timeouts on record pages) and on December 17 from 06:03 to 07:02 UTC. On December 17 one
+  page failed with "IML detail identity does not match its roster entry" in the 06:00 slot
+  and parsed on its hourly retry. The same error failed one page on November 24 and one on
+  December 3, each for one pass. "Unrecognized IML detail field row" also failed passes on
+  November 19 to 21, before the December 8 failure; whether those pages carried the
+  [unlabeled value](../source-quality/iml-details-unlabeled-inmate-value.md) was not checked.
+- From the 09:45 UTC slot on December 17 to the 19:15 UTC slot on December 21 (423 slots, on
+  the December 9 images), the archive has no IML observation for 51 slots (two on December
+  18, ten on December 19, 17 on December 20, and 22 on December 21) and no XFER observation
+  for 16. The IML site stopped answering for a while about every five hours. Runs of read
+  timeouts or scans that reached their time budget began at 16:33 and 21:37 UTC on December
+  18, at 07:42, 12:48, 17:37, and 22:28 on December 19, at 03:18, 08:01, 13:31, 18:32, and
+  23:31 on December 20, and at 04:50, 08:13, and 15:01 on December 21: 4.7 to 5.5 hours
+  apart through 04:50 on December 21, with pagination shifts instead of timeouts in the
+  02:00 slot on December 19. They lasted up to 41 minutes, except 08:01 to 10:40 on December
+  20, 08:13 to 12:07 on December 21, and 73 minutes from 15:01 on December 21. The cause is
+  not known. XFER, on another county host, had no read timeout. One IML read timeout at
+  about 05:30 UTC on each day from December 11 predates this; earlier days were not checked.
+  Of 137 failed IML attempts (32.4 per 100 slots, against 9.5), 92 were county
+  read timeouts (49 on the opening search, 41 on a roster page, and two on the re-read after
+  a total change; three on December 18, 11 on December 19, 43 on December 20, and 35 on
+  December 21), 16 reached the 420-second budget, 25 were
+  [pagination shifts](../source-quality/iml-pagination-shift.md) (21 with earlier pages
+  changed), three were an incomplete or duplicated roster, and one was a short page.
+  Thirty-five IML slots failed on every attempt, 33 of them with a read timeout or budget
+  overrun and two (December 18, 15:15; December 19, 02:00) with pagination shifts only. The
+  other 16 lost both sources because Scheduler did not start them while the previous slot's
+  retries were still running (December 18, 16:45; December 19, 02:15, 07:45, 13:00, and
+  22:30; December 20, 03:30, 10:00, and 10:45; December 21, 05:30, 09:30, 10:00, 10:45,
+  12:15, 15:45, 16:15, and 17:45); in five of them a third attempt arrived past its quarter
+  hour and was answered at once as expired. All ten failed XFER attempts (2.4 per 100 slots,
+  against 2.5) were "XFER report size is outside the supported range", nine of them 32 to 33
+  minutes past an odd UTC hour and one at 11:47 UTC on December 20; none cost a slot.
+- In the same window the overall check returned 503 for 15 minutes or more 17 times (longest
+  15:04 to 16:34 UTC on December 21), the record-page check nine times (longest 09:22 to
+  12:34 UTC on December 20), and the repeat-visit check four times (longest 47 minutes); the
+  court-report check never did. Thirty-one record-page passes failed on a read timeout at
+  the opening IML search. The repeat-visit refresh was deferred by the execution budget four
+  times (December 19, 17:40; December 20, 14:09; December 21, 10:39 and 17:39) and caught up
+  without the runbook. Whether Monitoring opened incidents was not checked. All six
+  freshness checks returned 200 at 19:01 UTC on December 21.
+- In the same window, 15 writes of `public/index.json` hit Cloud Storage's 20-second read
+  timeout and each ended the run in HTTP 500 (3.5 per 100 slots, against 5.2; five on
+  December 17, three a day on December 18 to 20, and one on December 21): 11 after a source,
+  three after the supplements, and one after the repeat-visit refresh. No failed attempt was
+  a storage failure. One retry a minute after a timeout answered 409 (December 20, 23:33
+  UTC), as on December 10 and 15. The index stopped growing as expected: the daily backups
+  show 67 KB a day through December 18 and 4 to 11 KB a day after, at 5.58 MiB on December
+  21, so the timeouts continue at a steady size. The gzip change was still not deployed. The
+  collector also returned eight HTTP 429s, each a second Scheduler request while a run was in
+  progress. There were no 504s and no lease refusals. The dashboard logged no "Previously
+  available index is missing", no "Slow read of" warning, and no 429 or 504.
 - **Repeat-visit backlog runbook.** When `/api/freshness/repeat_visits` stays 503 and
   collector logs show "Repeat-visit refresh deferred" or "Collector lease is too close to
   expiry": pause the `sc-jail-quarter-hour` Scheduler job, wait until

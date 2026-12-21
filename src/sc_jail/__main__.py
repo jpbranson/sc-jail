@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 from .config import Config
 from .pipeline import collect_all
-from .storage import Conflict, make_store, read_json
+from .storage import Conflict, make_store, read_index
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ def main():
     config = Config.from_env()
     store = make_store(config)
     if args.command == "status":
-        state, _ = read_json(store, "public/index.json", {})
+        state, _ = read_index(store, {})
         print(
             json.dumps(
                 {

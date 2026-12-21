@@ -14,7 +14,7 @@ from .history import (
 )
 from .http import SourceError
 from .provenance import provenance
-from .storage import archive_blob, read_json, write_json
+from .storage import INDEX_KEY, archive_blob, read_index, read_json, write_json
 
 log = logging.getLogger(__name__)
 SOURCES = {"iml": iml.collect, "xfer": xfer.collect}
@@ -59,7 +59,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
     results = {}
     started = time.monotonic()
     with store.lease():
-        index, index_version = read_projection(store, "public/index.json", empty_index())
+        index, index_version = read_index(store, empty_index(), reader=read_projection)
         if not isinstance(index.get("sources"), dict):
             index = empty_index()
         for name, adapter in adapters.items():
@@ -79,9 +79,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
                     state["error"] = None
                     results[name] = {"status": "already_collected"}
                     index["updated_at"] = now().isoformat()
-                    index_version = write_json(
-                        store, "public/index.json", index, expected=index_version
-                    )
+                    index_version = write_json(store, INDEX_KEY, index, expected=index_version)
                     continue
                 manifest, _ = read_json(store, manifest_key)
                 if manifest is None:
@@ -159,7 +157,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
             cutoff = (now() - timedelta(days=config.history_days)).isoformat()
             state["history"] = [p for p in state["history"] if p["observed_at"] >= cutoff]
             index["updated_at"] = now().isoformat()
-            index_version = write_json(store, "public/index.json", index, expected=index_version)
+            index_version = write_json(store, INDEX_KEY, index, expected=index_version)
         supplementary = {}
         if include_supplements:
             from .supplemental import collect_supplements
@@ -169,7 +167,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
             )
             # Publish supplements now; an overrunning repeat refresh can lose the final write.
             index["updated_at"] = now().isoformat()
-            index_version = write_json(store, "public/index.json", index, expected=index_version)
+            index_version = write_json(store, INDEX_KEY, index, expected=index_version)
             from .repeats import refresh_repeat_visits
 
             try:
@@ -180,7 +178,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
                     "Repeat-visit refresh is delayed; showing the last completed calculation"
                 )
             index["updated_at"] = now().isoformat()
-            write_json(store, "public/index.json", index, expected=index_version)
+            write_json(store, INDEX_KEY, index, expected=index_version)
         result = {
             "supplements": supplementary,
             "status": "failed"

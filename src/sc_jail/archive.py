@@ -13,7 +13,7 @@ from .history import (
     restore_observation,
     state_hash,
 )
-from .storage import read_json, write_json
+from .storage import INDEX_KEY, read_index, read_json, write_json
 
 SOURCES = ("iml", "xfer", "iml_details", "xfer_courts")
 
@@ -146,7 +146,7 @@ def rebuild_index(store, *, history_days=90, now=None):
     """Explicit maintenance entry point; retained observations are never rewritten."""
     now = now or datetime.now(timezone.utc)
     through = now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
-    index, version = read_projection(store, "public/index.json", {})
+    index, version = read_index(store, {}, reader=read_projection)
     result = {"schema": 1, "created_at": index.get("created_at", now.isoformat()),
               "updated_at": now.isoformat(), "sources": {}, "supplements": {}}
     cutoff = (now - timedelta(days=history_days)).isoformat()
@@ -160,5 +160,5 @@ def rebuild_index(store, *, history_days=90, now=None):
             ]
     if "repeat_visits" in index:
         result["repeat_visits"] = index["repeat_visits"]
-    write_json(store, "public/index.json", result, expected=version)
+    write_json(store, INDEX_KEY, result, expected=version)
     return result

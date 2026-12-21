@@ -1,3 +1,7 @@
+# 2026-12-17
+
+* [Store the public index gzipped under a new key](2026-12-17-gzip-public-index.md) - The collector writes the public index gzipped as `public/index.json.gz`, about a tenth of the size, and readers use the old `public/index.json` only until the gzipped object exists.
+
 # 2026-12-09
 
 * [Keep an unlabeled Inmate-section value instead of rejecting the page](2026-12-09-keep-unlabeled-inmate-value.md) - A record page with a value in the Inmate section's unlabeled slot is parsed and the value kept as `inmate_unlabeled`; unlabeled rows in other sections are still rejected.

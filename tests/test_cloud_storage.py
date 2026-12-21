@@ -73,6 +73,18 @@ def test_slow_read_logs_which_call_waited(monkeypatch, caplog):
     assert not caplog.messages
 
 
+def test_slow_write_logs_its_duration_and_size(monkeypatch, caplog):
+    client = store(Bucket())
+    moments = iter([100.0, 107.5, 200.0, 200.4])
+    monkeypatch.setattr("sc_jail.storage.time.monotonic", lambda: next(moments))
+    with caplog.at_level("WARNING", logger="sc_jail.storage"):
+        version = write_json(client, "public/a.json", {"n": 1})
+        assert caplog.messages == ["Slow write of public/a.json: 7.5s for 7 bytes"]
+        caplog.clear()
+        write_json(client, "public/a.json", {"n": 2}, expected=version)
+    assert not caplog.messages
+
+
 def test_gcs_concurrent_collector_is_rejected():
     bucket = Bucket()
     one, two = store(bucket), store(bucket)

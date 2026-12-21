@@ -1,3 +1,4 @@
+import gzip
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -5,7 +6,15 @@ import pytest
 from sc_jail.config import Config
 from sc_jail.http import SourceError
 from sc_jail.pipeline import collect_all, delta_metrics, slot_for
-from sc_jail.storage import Conflict, LocalStore, archive_blob, read_json, write_json
+from sc_jail.storage import (
+    INDEX_KEY,
+    LEGACY_INDEX_KEY,
+    Conflict,
+    LocalStore,
+    archive_blob,
+    read_json,
+    write_json,
+)
 
 NOW = datetime(2026, 9, 19, 8, 0, tzinfo=timezone.utc)
 
@@ -65,7 +74,7 @@ def test_idempotency_and_private_data_separation(tmp_path):
     assert first["status"] == "success"
     assert second["sources"]["iml"]["status"] == "already_collected"
     assert len(calls) == 1
-    public, _ = store.read("public/index.json")
+    public = gzip.decompress(store.read(INDEX_KEY)[0])
     assert b"TEST PERSON" not in public and b"private_name" not in public
     assert len(list(tmp_path.glob("private/observations/iml/**/*.gz"))) == 1
 
@@ -85,7 +94,7 @@ def test_failure_keeps_last_good_and_other_source_runs(tmp_path):
         adapters={"iml": broken, "xfer": lambda *_: payload(("C",))},
         now=lambda: later,
     )
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert result["status"] == "failed"
     assert index["sources"]["iml"]["current"]["population"] == 2
     assert index["sources"]["xfer"]["current"]["population"] == 1
@@ -112,7 +121,7 @@ def test_retry_recovers_persisted_manifest_without_scraping_again(tmp_path, monk
 
     result = collect_all(Config(), store, adapters={"iml": must_not_scrape}, now=lambda: NOW)
     assert result["status"] == "success"
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert len(index["sources"]["iml"]["history"]) == 1
 
 
@@ -221,7 +230,7 @@ def test_delta_retry_after_working_state_or_index_failure(tmp_path, monkeypatch)
         assert manifest["history"]["kind"] == "delta"
         assert reconstruct_state(store, checkpoint["manifest_key"]) == checkpoint["state"]
         assert checkpoint["state"]["active_ids"] == ["B", "C"]
-        public, _ = read_json(store, "public/index.json")
+        public, _ = read_json(store, INDEX_KEY)
         assert len(public["sources"]["xfer"]["history"]) == step + 1
 
 
@@ -251,5 +260,26 @@ def test_supplements_are_published_before_the_repeat_refresh(tmp_path, monkeypat
     monkeypatch.setattr(repeats, "refresh_repeat_visits", overrunning_refresh)
     with pytest.raises(Conflict):
         collect_all(Config(), store, now=lambda: NOW)
-    index, _ = read_json(store, "public/index.json")
+    index, _ = read_json(store, INDEX_KEY)
     assert index["supplements"]["iml_details"]["last_success"] == NOW.isoformat()
+
+
+def test_first_collection_after_upgrade_continues_from_the_legacy_index(tmp_path):
+    store = LocalStore(tmp_path)
+    collect_all(Config(), store, adapters={"iml": lambda *_: payload()}, now=lambda: NOW)
+    # An archive from before the index was gzipped holds it only under the legacy key.
+    legacy = {**read_json(store, INDEX_KEY)[0], "created_at": "2026-01-01T00:00:00+00:00"}
+    write_json(store, LEGACY_INDEX_KEY, legacy)
+    store.path(INDEX_KEY).unlink()
+    original = store.read(LEGACY_INDEX_KEY)[0]
+    result = collect_all(Config(), store, adapters={"iml": lambda *_: payload(("A",))},
+                         now=lambda: NOW + timedelta(minutes=15))
+    assert result["status"] == "success"
+    raw = store.read(INDEX_KEY)[0]
+    assert raw[:2] == b"\x1f\x8b"
+    index, _ = read_json(store, INDEX_KEY)
+    # created_at and attempts exist only in the index; a replay of the archive cannot restore them.
+    assert index["created_at"] == legacy["created_at"]
+    assert len(index["sources"]["iml"]["attempts"]) == 2
+    assert [p["population"] for p in index["sources"]["iml"]["history"]] == [2, 1]
+    assert store.read(LEGACY_INDEX_KEY)[0] == original

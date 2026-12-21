@@ -1,6 +1,13 @@
 # Knowledge bundle update log
 
 ## 2026-12-21
+* **Update**: Recorded the [December 21 deployment](deployments/2026-12-21.md) of the gzipped
+  public index, including its failed first build, marked the
+  [December 9 record](deployments/2026-12-09.md) superseded, and updated
+  [retained images](deployments/retained-images.md),
+  [cloud deployment](operations/cloud-deployment.md),
+  [monitoring and limits](operations/monitoring-and-limits.md), and the
+  [decision](decisions/2026-12-17-gzip-public-index.md) with the first gzipped write.
 * **Update**: Recorded the collection failures from December 17 to 21 in
   [monitoring and limits](operations/monitoring-and-limits.md): the IML site's read timeouts
   about every five hours from December 18, the slots lost to overrunning retries, and the

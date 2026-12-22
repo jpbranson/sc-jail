@@ -55,6 +55,38 @@ def test_population_sources_share_an_overall_deadline(tmp_path, monkeypatch):
     assert budgets == [("iml", 420), ("xfer", 130)]
 
 
+def test_late_retry_ends_before_the_next_slot(tmp_path, monkeypatch):
+    from sc_jail import pipeline, repeats, supplemental
+
+    clock = [100.0]
+    budgets, deadlines = [], []
+    monkeypatch.setattr(pipeline.time, "monotonic", lambda: clock[0])
+
+    def stalled_iml(config, *_):
+        budgets.append(config.iml_timeout)
+        clock[0] += config.iml_timeout
+        raise SourceError("Test stall")
+
+    monkeypatch.setattr(
+        pipeline, "SOURCES", {"iml": stalled_iml, "xfer": lambda *_: payload()}
+    )
+    monkeypatch.setattr(
+        supplemental, "collect_supplements",
+        lambda *_, deadline, **__: deadlines.append(deadline) or {},
+    )
+    monkeypatch.setattr(
+        repeats, "refresh_repeat_visits", lambda *_, deadline: deadlines.append(deadline) or {}
+    )
+    started = clock[0]
+    result = collect_all(
+        Config(), LocalStore(tmp_path), scheduled_at=NOW,
+        now=lambda: NOW + timedelta(seconds=600),
+    )
+    assert result["sources"]["iml"]["status"] == "failed"
+    assert budgets == [255]
+    assert deadlines == [started + 270] * 2
+
+
 def test_slot_alignment_converts_timezone_first():
     local = datetime(2026, 9, 19, 12, 52, tzinfo=timezone(timedelta(hours=5, minutes=45)))
     assert slot_for(local) == datetime(2026, 9, 19, 7, 0, tzinfo=timezone.utc)

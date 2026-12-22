@@ -5,7 +5,7 @@ description: Since December 18, 2026 the IML site stops answering roster page re
 tags: [iml, availability]
 affects: IML roster
 first_seen: 2026-12-18
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T18:43:00Z }
 sources:
   - id: index-history
     resource: ../architecture/archive-layout.md
@@ -13,6 +13,9 @@ sources:
   - id: collector-logs
     resource: https://console.cloud.google.com/run?project=sc-jail-research-20260922
     title: Collector logs and failure records, December 11 to 21, 2026, read December 21
+  - id: collector-logs-22
+    resource: https://console.cloud.google.com/run?project=sc-jail-research-20260922
+    title: Collector and Scheduler logs, December 21, 20:00 to December 22, 18:30 UTC, read December 22
 ---
 
 # Issue
@@ -45,6 +48,14 @@ the 15 stalls with timeouts, and 95 to 182 minutes in three that overlapped 08:0
 UTC on December 20 and 21. The stall at 02:00 on December 19 showed
 [pagination shifts](iml-pagination-shift.md) and no timeout.
 
+Five more stalls began by 18:30 UTC on December 22, at 01:30, 03:00, 08:00, 13:00, and 18:00.
+The 03:00 stall came 90 minutes after the one before it, and the next three followed it at
+exactly five hours. From the start of the first failed slot to the next completed scan took 63
+minutes at 01:30 and 27 to 34 in the others. From 20:15 UTC on December 21, 44 roster attempts
+failed: 38 read timeouts (22 on a roster page and 16 in the opening search), three that reached
+the time budget, two pagination shifts, and one short page. Ten slots after 21:30 UTC have no
+IML observation, two of them never started.[^collector-logs-22]
+
 # What is and is not known
 
 - The cause is not known. No collector change preceded it: the same image ran from December
@@ -75,8 +86,11 @@ backfilled.
 
 # Handling
 
-Nothing has changed in the collector. A stalled attempt fails, the slot is retried twice,
-and the freshness checks return 503 until a scan completes.
+A stalled attempt fails, the slot is retried, and the freshness checks return 503 until a scan
+completes. The [December 22 decision](../decisions/2026-12-22-end-runs-before-next-slot.md) keeps
+those retries from costing the next slot; it was not deployed when this was written. It does
+not recover the stalled slots.
 
 [^index-history]: Scan seconds and pages of every IML observation in the public index, September 22 to December 21, 2026, read December 21
 [^collector-logs]: Collector logs and failure records, December 11 to 21, 2026, read December 21
+[^collector-logs-22]: Collector and Scheduler logs, December 21, 20:00 to December 22, 18:30 UTC, read December 22

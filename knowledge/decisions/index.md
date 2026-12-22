@@ -1,3 +1,7 @@
+# 2026-12-22
+
+* [End each run before the next slot starts](2026-12-22-end-runs-before-next-slot.md) - A collector run ends before its quarter hour does and Scheduler makes one retry instead of two, so a county stall no longer costs the next slot for both sources.
+
 # 2026-12-17
 
 * [Store the public index gzipped under a new key](2026-12-17-gzip-public-index.md) - The collector writes the public index gzipped as `public/index.json.gz`, about a tenth of the size, and readers use the old `public/index.json` only until the gzipped object exists.

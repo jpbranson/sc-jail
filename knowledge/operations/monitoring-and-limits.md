@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T18:43:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -42,8 +42,12 @@ sources:
   poll does not imply that the county
   [regenerated its report](../source-quality/xfer-two-hour-regeneration.md).
 - Local mode retries population failures once after 60 seconds when the first
-  attempt finishes within the slot's first ten minutes. Cloud Scheduler makes at
-  most two retries; successful sources are not fetched again. Supplemental or
+  attempt finishes within the slot's first ten minutes. Cloud Scheduler retries until both
+  its retry count (two) and 600 seconds are reached, so a slot whose attempts fail quickly
+  can get more than two retries, and it does not start the next slot while a run or retry is
+  outstanding. The [December 22 decision](../decisions/2026-12-22-end-runs-before-next-slot.md)
+  lowers the count to one and ends each run before its slot does; it was not deployed when
+  this was written. Successful sources are not fetched again. Supplemental or
   repeat-analysis failures alone do not fail the collector request or trigger
   these retries; their freshness checks expose the problem.
 - The collector has bounded source timeouts, a 540-second population budget,
@@ -286,6 +290,16 @@ sources:
   collector also returned eight HTTP 429s, each a second Scheduler request while a run was in
   progress. There were no 504s and no lease refusals. The dashboard logged no "Previously
   available index is missing", no "Slow read of" warning, and no 429 or 504.
+- From the 19:30 UTC slot on December 21 to the 18:15 slot on December 22 (92 slots, all but
+  the first three on the December 21 images), the archive has no IML observation for 14 slots
+  and no XFER observation for three (December 21, 21:00; December 22, 02:15 and 03:15), which
+  Scheduler did not start while the previous slot's retries were running. The cause was the
+  [recurring IML stall](../source-quality/iml-five-hour-stalls.md). Two XFER attempts failed on
+  "XFER report size is outside the supported range" (07:34 and 15:32 UTC, each after an odd
+  hour) and succeeded on the retry. The daily 05:30 UTC read timeout recurred. The repeat-visit
+  refresh was deferred three times (03:09, 13:39, and 13:54 UTC) and caught up without the
+  runbook. The collector returned no HTTP 500 and logged no "Slow write of" warning. All
+  freshness checks were healthy at 18:34 UTC on December 22.
 - **Repeat-visit backlog runbook.** When `/api/freshness/repeat_visits` stays 503 and
   collector logs show "Repeat-visit refresh deferred" or "Collector lease is too close to
   expiry": pause the `sc-jail-quarter-hour` Scheduler job, wait until

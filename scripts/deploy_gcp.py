@@ -443,7 +443,7 @@ class Deployment:
             "--oidc-token-audience",
             collector_url,
             "--attempt-deadline=600s",
-            "--max-retry-attempts=2",
+            "--max-retry-attempts=1",
             "--max-retry-duration=600s",
             "--min-backoff=60s",
             "--max-backoff=120s",

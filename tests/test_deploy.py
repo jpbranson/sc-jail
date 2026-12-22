@@ -49,6 +49,8 @@ def test_activation_uses_existing_services_without_rebuilding_or_changing_storag
     assert create[create.index("--oidc-token-audience") + 1] == (
         "https://sc-jail-collector-EXAMPLE.run.app"
     )
+    # Scheduler retries until both limits are reached, so a second retry could cross the slot's end.
+    assert "--max-retry-attempts=1" in create and "--max-retry-duration=600s" in create
     assert any(command[:3] == ("scheduler", "jobs", "run") for command in deployment.commands)
 
 

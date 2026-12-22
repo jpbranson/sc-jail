@@ -58,6 +58,10 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
         return {"status": "expired", "slot": slot.isoformat(), "sources": {}}
     results = {}
     started = time.monotonic()
+    # Scheduler skips a slot for both sources while the previous slot's run is still going.
+    slot_left = 900 - (observed - slot).total_seconds()
+    population_deadline = started + min(540, slot_left - 45)
+    final_deadline = started + min(570, slot_left - 30)
     with store.lease():
         index, index_version = read_index(store, empty_index(), reader=read_projection)
         if not isinstance(index.get("sources"), dict):
@@ -73,7 +77,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
                     if repair and repair.get("phase") != "complete":
                         raise SourceError("XFER history repair must finish before collection resumes")
                 checkpoint, checkpoint_version = reconcile_source(
-                    store, name, slot, public=state, deadline=started + 540
+                    store, name, slot, public=state, deadline=population_deadline
                 )
                 if state.get("last_slot") == slot.isoformat():
                     state["error"] = None
@@ -84,7 +88,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
                 manifest, _ = read_json(store, manifest_key)
                 if manifest is None:
                     source_start = now()
-                    remaining = started + 540 - time.monotonic()
+                    remaining = population_deadline - time.monotonic()
                     if remaining <= 0:
                         raise SourceError("Population collection reached its shared time budget")
                     source_config = replace(
@@ -163,7 +167,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
             from .supplemental import collect_supplements
 
             supplementary = collect_supplements(
-                config, store, index, slot, deadline=started + 570, now=now
+                config, store, index, slot, deadline=final_deadline, now=now
             )
             # Publish supplements now; an overrunning repeat refresh can lose the final write.
             index["updated_at"] = now().isoformat()
@@ -171,7 +175,7 @@ def collect_all(config, store, *, scheduled_at=None, adapters=None, now=utc_now)
             from .repeats import refresh_repeat_visits
 
             try:
-                index["repeat_visits"] = refresh_repeat_visits(store, deadline=started + 570)
+                index["repeat_visits"] = refresh_repeat_visits(store, deadline=final_deadline)
             except Exception:
                 log.exception("Repeat-visit aggregate refresh failed")
                 index.setdefault("repeat_visits", {})["error"] = (

@@ -1,5 +1,14 @@
 # Knowledge bundle update log
 
+## 2026-12-22
+* **Creation**: Added the [decision](decisions/2026-12-22-end-runs-before-next-slot.md) to end
+  each collector run before the next slot starts and to make one Scheduler retry instead of two.
+* **Update**: Added the December 22 stalls to the
+  [IML roster stalls about every five hours](source-quality/iml-five-hour-stalls.md), and the
+  failures from December 21 to 22 to
+  [monitoring and limits](operations/monitoring-and-limits.md), where the description of
+  Scheduler's retries was also corrected: it retries until both of its limits are reached.
+
 ## 2026-12-21
 * **Creation**: Added the source-quality issue for the
   [IML roster stalls about every five hours](source-quality/iml-five-hour-stalls.md) since

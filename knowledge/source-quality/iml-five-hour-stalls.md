@@ -5,7 +5,7 @@ description: Since December 18, 2026 the IML site stops answering roster page re
 tags: [iml, availability]
 affects: IML roster
 first_seen: 2026-12-18
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:32:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:55:00Z }
 sources:
   - id: index-history
     resource: ../architecture/archive-layout.md
@@ -18,7 +18,7 @@ sources:
     title: Collector and Scheduler logs, December 21, 20:00 to December 22, 18:30 UTC, read December 22
   - id: probe-22
     resource: https://imljail.shelbycountytn.gov/IML
-    title: Three requests to the IML site from another network at 23:05 UTC on December 22, 2026, and the collector logs from 22:45 to 23:30 UTC
+    title: Three requests to the IML site from another network at 23:05 UTC on December 22, 2026, and the collector logs from 22:45 UTC to 02:50 UTC on December 23
 ---
 
 # Issue
@@ -60,8 +60,11 @@ the time budget, two pagination shifts, and one short page. Ten slots after 21:3
 IML observation, two of them never started.[^collector-logs-22]
 
 The next stall began at 23:00 UTC, again five hours after the last. Three attempts failed on read
-timeouts, and the scan that began at 23:19:43 completed at 23:24:04, 24 minutes after the first
-failed slot started.[^probe-22]
+timeouts, one scan completed at 23:24:04, and then all three attempts of the 23:30 slot timed
+out, so the site was not back to normal until the 23:45 slot. Another stall began at 00:30 UTC
+on December 23, 90 minutes after that one, as the 03:00 stall had followed the 01:30 one a day
+earlier. It lasted until a scan completed at 01:09. The two cost the roster of four slots: 23:00,
+23:30, 00:30, and 00:45.[^probe-22]
 
 # What is and is not known
 
@@ -101,10 +104,10 @@ backfilled.
 A stalled attempt fails, the slot is retried, and the freshness checks return 503 until a scan
 completes. The [December 22 decision](../decisions/2026-12-22-end-runs-before-next-slot.md) is meant
 to keep those retries from costing the next slot. It was
-[deployed on December 22](../deployments/2026-12-22.md) at 20:57 UTC, and in the 23:00 stall
-that evening every slot started on time. It does not recover the stalled slots.
+[deployed on December 22](../deployments/2026-12-22.md) at 20:57 UTC, and every slot started
+on time in the next two stalls. It does not recover the stalled slots.
 
 [^index-history]: Scan seconds and pages of every IML observation in the public index, September 22 to December 21, 2026, read December 21
 [^collector-logs]: Collector logs and failure records, December 11 to 21, 2026, read December 21
 [^collector-logs-22]: Collector and Scheduler logs, December 21, 20:00 to December 22, 18:30 UTC, read December 22
-[^probe-22]: Three requests to the IML site from another network at 23:05 UTC on December 22, 2026, and the collector logs from 22:45 to 23:30 UTC
+[^probe-22]: Three requests to the IML site from another network at 23:05 UTC on December 22, 2026, and the collector logs from 22:45 UTC to 02:50 UTC on December 23

@@ -1,6 +1,16 @@
 # Knowledge bundle update log
 
 ## 2026-12-22
+* **Update**: Recorded the [December 22 deployment](deployments/2026-12-22.md) of the slot-bounded
+  run limits and the single Scheduler retry, marked the
+  [December 21 record](deployments/2026-12-21.md) superseded, and updated
+  [retained images](deployments/retained-images.md),
+  [cloud deployment](operations/cloud-deployment.md),
+  [monitoring and limits](operations/monitoring-and-limits.md), the
+  [stalls issue](source-quality/iml-five-hour-stalls.md), and both decisions it affects.
+* **Update**: Added the stalls at 23:00 UTC on December 22 and 00:30 UTC on December 23 to the
+  deployment record and the stalls issue, with a one-time test that found the IML site slow from
+  another network too.
 * **Creation**: Added the [decision](decisions/2026-12-22-end-runs-before-next-slot.md) to end
   each collector run before the next slot starts and to make one Scheduler retry instead of two.
 * **Update**: Added the December 22 stalls to the

@@ -4,7 +4,7 @@ title: Store the public index gzipped under a new key
 description: The collector writes the public index gzipped as `public/index.json.gz`, about a tenth of the size, and readers use the old `public/index.json` only until the gzipped object exists.
 tags: [storage, monitoring, cloud]
 decided: 2026-12-17
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-21T20:22:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:07:00Z }
 sources:
   - id: storage
     resource: ../../src/sc_jail/storage.py
@@ -33,7 +33,9 @@ takes.[^storage]
 The change is judged seven days after it is deployed: HTTP 500s per 100 slots, against 5.2
 in the December 9 to 17 window, with under 1 as the target. It was
 [deployed on December 21](../deployments/2026-12-21.md) at 20:14 UTC, so the seven days end
-on December 28. The first collection read the old index from Cloud Storage and created the
+on December 28. The [December 22 deployment](../deployments/2026-12-22.md) lowered Scheduler's
+retries at 20:57 UTC, which can lower that rate by itself, so count the slots before and after
+it separately. The first collection read the old index from Cloud Storage and created the
 gzipped object, 547,098 bytes against 5,842,121. The rollback path has still not been run
 against Cloud Storage.
 

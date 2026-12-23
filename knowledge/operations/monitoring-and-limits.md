@@ -3,7 +3,7 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T18:43:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:32:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l467
@@ -43,14 +43,16 @@ sources:
   [regenerated its report](../source-quality/xfer-two-hour-regeneration.md).
 - Local mode retries population failures once after 60 seconds when the first
   attempt finishes within the slot's first ten minutes. Cloud Scheduler retries until both
-  its retry count (two) and 600 seconds are reached, so a slot whose attempts fail quickly
-  can get more than two retries, and it does not start the next slot while a run or retry is
-  outstanding. The [December 22 decision](../decisions/2026-12-22-end-runs-before-next-slot.md)
-  lowers the count to one and ends each run before its slot does; it was not deployed when
-  this was written. Successful sources are not fetched again. Supplemental or
-  repeat-analysis failures alone do not fail the collector request or trigger
-  these retries; their freshness checks expose the problem.
-- The collector has bounded source timeouts, a 540-second population budget,
+  its retry count (one; two before the [December 22 deployment](../deployments/2026-12-22.md))
+  and 600 seconds are reached, so a slot whose attempts fail quickly can get more retries than
+  the count, and it does not start the next slot while a run or retry is outstanding. Since
+  that deployment each run also
+  [ends before its slot does](../decisions/2026-12-22-end-runs-before-next-slot.md).
+  Successful sources are not fetched again. Supplemental or repeat-analysis failures alone
+  do not fail the collector request or trigger these retries; their freshness checks expose
+  the problem.
+- The collector has bounded source timeouts, a 540-second population budget
+  (or 45 seconds before the slot ends, if that is sooner),
   a 600-second request limit, and a 660-second lease with a final commit margin.
 - A changing roster can fail completeness validation. That missing interval is
   preferable to a false population change; the next attempt starts a fresh session.

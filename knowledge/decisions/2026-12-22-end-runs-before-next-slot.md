@@ -4,7 +4,7 @@ title: End each run before the next slot starts
 description: A collector run ends before its quarter hour does and Scheduler makes one retry instead of two, so a county stall no longer costs the next slot for both sources.
 tags: [monitoring, cloud, availability]
 decided: 2026-12-22
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T18:43:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:07:00Z }
 sources:
   - id: pipeline
     resource: ../../src/sc_jail/pipeline.py
@@ -47,9 +47,9 @@ The limits of this choice: a slow scan on a late retry is stopped even when it w
 finished, and a late retry leaves less time for the repeat-visit refresh, which then waits for
 the next run. The [stalls](../source-quality/iml-five-hour-stalls.md) themselves continue.
 
-It was not deployed when this was written. It is judged seven days after deployment: slots that
-never started because the previous slot was still running, against 19 in 515 slots, with none
-as the target.
+It was [deployed on December 22](../deployments/2026-12-22.md) at 20:57 UTC, so it is judged on
+December 29, seven days later: slots that never started because the previous slot was still
+running, against 19 in 515 slots, with none as the target.
 
 Related: [monitoring and limits](../operations/monitoring-and-limits.md).
 

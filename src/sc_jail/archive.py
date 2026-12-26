@@ -113,10 +113,6 @@ def reconcile_source(store, source, through, *, public=None, rebuild=False, dead
         after = min(after, published) if after and published else None
     changed = False
     for key in observation_keys(store, source, after=after, through=through):
-        if deadline is not None and time.monotonic() >= deadline - 30:
-            if changed:
-                write_json(store, checkpoint_key, cache, expected=version)
-            raise HistoryError("Archive reconciliation will resume in the next collection")
         cache_key = cache.get("manifest_key", "")
         published_key = (
             observation_key(source, public["current"]["slot"])
@@ -124,6 +120,11 @@ def reconcile_source(store, source, through, *, public=None, rebuild=False, dead
         )
         if key <= cache_key and (public is None or key <= published_key):
             continue
+        # A late retry needs a replay budget only for observations missing from a projection.
+        if deadline is not None and time.monotonic() >= deadline - 30:
+            if changed:
+                write_json(store, checkpoint_key, cache, expected=version)
+            raise HistoryError("Archive reconciliation will resume in the next collection")
         manifest, _ = read_json(store, key)
         if (not manifest or manifest.get("source") != source
                 or key != observation_key(source, manifest["point"]["slot"])):

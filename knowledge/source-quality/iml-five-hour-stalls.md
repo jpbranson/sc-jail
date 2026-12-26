@@ -1,11 +1,11 @@
 ---
 type: Source Quality Issue
 title: Roster stalls about every five hours
-description: Since December 18, 2026 the IML site stops answering roster page requests about every five hours, usually for 15 to 60 minutes and at most three hours, leaving gaps of 30 to 105 minutes in the roster series.
+description: IML roster requests stalled roughly every five hours starting December 18, 2026, with no missing slots from December 24 through December 26 at 20:45 UTC.
 tags: [iml, availability]
 affects: IML roster
 first_seen: 2026-12-18
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:55:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:20:34Z }
 sources:
   - id: index-history
     resource: ../architecture/archive-layout.md
@@ -23,7 +23,7 @@ sources:
 
 # Issue
 
-From 16:30 UTC on December 18, 2026 the IML site stalls about every five hours. Sixteen
+At 16:30 UTC on December 18, 2026 the IML site began stalling about every five hours. Sixteen
 stalls began between then and 20:15 UTC on December 21, 4.5 to 5.75 hours apart (mean 5.05):
 December 18 at 16:30 and 21:30; December 19 at 02:00, 07:30, 12:45, 17:30, and 22:15;
 December 20 at 03:15, 08:00, 13:30, 18:30, and 23:30; December 21 at 04:45, 09:15, 15:00,
@@ -47,8 +47,9 @@ site accepted connections throughout: the failures were read timeouts and budget
 with no refused connection and no HTTP error.[^collector-logs]
 
 From the first failed attempt to the next completed scan took 12 to 63 minutes in 12 of
-the 15 stalls with timeouts, and 95 to 182 minutes in three that overlapped 08:00 to 16:30
-UTC on December 20 and 21. The stall at 02:00 on December 19 showed
+the 15 stalls with timeouts, and 95 minutes at 15:00 on December 21. The stalls at 08:00 on
+December 20 and 09:15 on December 21 lasted about 170 and 182 minutes, with a few scans completing
+in between, the first after about 70 minutes. The stall at 02:00 on December 19 showed
 [pagination shifts](iml-pagination-shift.md) and no timeout.
 
 Five more stalls began by 18:30 UTC on December 22, at 01:30, 03:00, 08:00, 13:00, and 18:00.
@@ -86,18 +87,26 @@ earlier. It lasted until a scan completed at 01:09. The two cost the roster of f
   This was one test, with no reading from that network outside a stall.[^probe-22]
 - The landing page stays fast while roster requests are slow, which points at the roster lookup
   behind the site. That cannot be confirmed from outside.
-- One IML read timeout at about 05:30 UTC on each day from December 11 is separate and
-  older.
+- One IML read timeout a day at about 11:30 p.m. Central is separate and older. The failure
+  records show it at about 04:30 UTC on 31 of the 42 days from September 20 to October 31, and at
+  about 05:30 UTC on 44 of the 46 from November 1 to December 16.
 
 # Effect on the data
 
-The roster series has gaps of 30 to 105 minutes about five times a day: two slots without
+The early stalls left gaps of 30 to 105 minutes in the roster series, two slots without
 an IML observation on December 18, ten on December 19, 17 on December 20, and 26 on
-December 21 through 21:30 UTC. Arrivals and departures in the first observation after a gap
-cover the whole gap. Retries during a stall can also cost the next slot for both sources,
-because Scheduler does not start a slot while the previous one's retries are running; see
-[monitoring and limits](../operations/monitoring-and-limits.md). Missed slots cannot be
-backfilled.
+December 21 through 21:30 UTC. The first observation after a gap has blank
+[arrivals and departures](../measures/arrivals-departures.md). Those counts require adjacent
+successful slots with observations no more than 20 minutes apart. Missed slots cannot be
+backfilled. A retry still running at the next boundary can cost both sources another slot
+(see [monitoring and limits](../operations/monitoring-and-limits.md)).
+
+The [December 26 check](../operations/monitoring-and-limits.md) found 22 missing IML
+observations in 384 slots starting December 22 at 21:00 UTC. The last gap was the
+December 23, 22:30 slot. All 276 slots from December 24 through December 26 at 20:45
+UTC had an observation. Scans still took more than 2.2 seconds per page in 64 of the
+96 slots on December 24, then in just one slot on each of December 25 and 26 through
+that cutoff. The earlier five-hour pattern is historical. The cause remains unknown.
 
 # Handling
 

@@ -5,7 +5,7 @@ description: The IML roster also lists recently released bookings with their rel
 tags: [iml, population, data-quality]
 affects: IML roster
 first_seen: 2026-09-19
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:23:33Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l15
@@ -20,6 +20,10 @@ sources:
 The roster also lists recently released bookings with their release date.
 
 # Latest evidence
+
+Of the 2,949 bookings in the December 23, 13:30 UTC roster, 2,711 counted as held.
+The remaining 238 had a release date on or before that day, according to the
+[weekly reconciliation](../analysis/source-reconciliation.md).
 
 In the Sept 30 13:30 UTC roster, 241 of the 3,306 bookings listed had a release date on or
 before that day and were not counted as held (weekly reconciliation). 200 of 3,257 roster rows

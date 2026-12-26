@@ -4,8 +4,8 @@ title: Unlabeled value in the Inmate section
 description: A record page's Inmate section ends with an unlabeled slot that is usually blank; from parser version 2 a value there is kept as `inmate_unlabeled`, and its meaning is unknown.
 tags: [iml-details, data-quality, monitoring]
 affects: IML details
-first_seen: 2026-12-08
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-09T17:40:00Z }
+first_seen: 2026-11-19
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: details-parser
     resource: ../../src/sc_jail/iml_details.py
@@ -24,6 +24,10 @@ ignored. Parser version 1 rejected a page whose slot held a value, with "Unrecog
 detail field row", because a value without a label could not be assigned to a field.
 
 # Latest evidence
+
+A different booking's page carried a value in this slot first: 28 attempts failed from November
+19, 18:15 to November 21, 01:15 UTC. This was found on December 23 by reading the layout of the
+archived unparsed pages.
 
 On December 8 a newly listed booking's page carried a value in this slot. Its first attempt,
 in the 23:00 UTC slot, failed, as did each hourly retry until the parser changed: 14 attempts

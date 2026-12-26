@@ -5,7 +5,7 @@ description: The XFER jail workbook is regenerated about every two hours, indepe
 tags: [xfer, data-quality]
 affects: XFER jail workbook
 first_seen: 2026-09-19
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-17T10:20:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:23:33Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l20
@@ -20,6 +20,11 @@ sources:
 Regenerated about every two hours (about 34 minutes past the hour), independently of polling.
 
 # Latest evidence
+
+The [December 23 reconciliation](../analysis/source-reconciliation.md) found 1,139
+distinct workbook timestamps from September 19 at 07:34 to December 23 at 13:33 UTC.
+The median interval was 120 minutes. The intervals between observed versions ranged
+from 60 to 300 minutes, rounded to the nearest minute.
 
 135 versions from Sept 19 07:34 to Sept 30 13:34 UTC; median 120 minutes apart (116 to 239),
 mostly 33 or 34 minutes past the hour (Sept 30 reconciliation). The first 80 versions, to

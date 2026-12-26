@@ -4,7 +4,7 @@ title: Maintaining the knowledge bundle
 description: How to add and update concepts in this OKF v0.2 bundle, including decisions, source-quality issues, deployments, trust, and lifecycle fields.
 resource: ../scripts/check_knowledge.py
 tags: [provenance]
-generated: { by: claude-code/claude-fable-5-1, at: 2026-11-02T01:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: okf-spec
@@ -97,7 +97,7 @@ consistent with [keeping person-level source files private](decisions/2026-09-19
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\check_knowledge.py
-.\.venv\Scripts\python.exe scripts\check_knowledge.py --entries docs\decisions
+.\.venv\Scripts\python.exe scripts\check_knowledge.py --entries knowledge\decisions
 ```
 
 On macOS or Linux, run `python scripts/check_knowledge.py` from an environment with the

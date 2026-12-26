@@ -5,14 +5,14 @@ description: When the IML roster total changes mid-scan, the collector re-reads 
 tags: [iml, population, data-quality]
 decided: 2026-11-13
 status: draft
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T04:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: collector
     resource: ../../src/sc_jail/iml.py
     title: IML roster collector, verify_prefix and collect
   - id: pagination-shift
     resource: ../source-quality/iml-pagination-shift.md
-    title: Roster pagination shifts mid-scan, evidence through November 13, 2026
+    title: Roster pagination shifts mid-scan, evidence through December 21, 2026
 ---
 
 The IML roster lists rows in booking-number order, and nearly every addition or removal lands
@@ -32,6 +32,10 @@ only. Before it, 20 to 50 scans a day failed this way. In replays of archived sc
 roster change between page reads, about 92% would have been accepted, with no record missed
 or duplicated; the rest were rejected.[^pagination-shift]
 
+It has been live since the [November 13 deployment](../deployments/2026-11-13.md). Rejected scans
+fell from about 38 a day in mid-October to about 4 to 6 a day from November 19 to December
+21.[^pagination-shift]
+
 Known limits, pending the owner's review of the replay results (hence draft):
 
 - A pair of offsetting changes inside the pages already read, plus another change past them,
@@ -48,4 +52,4 @@ Related: [IML roster](../sources/iml-roster.md),
 [monitoring and limits](../operations/monitoring-and-limits.md).
 
 [^collector]: IML roster collector, verify_prefix and collect
-[^pagination-shift]: Roster pagination shifts mid-scan, evidence through November 13, 2026
+[^pagination-shift]: Roster pagination shifts mid-scan, evidence through December 21, 2026

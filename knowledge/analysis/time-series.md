@@ -4,7 +4,7 @@ title: Population time series
 description: Daily average population by Central day, its weekday and hour-of-day cycles, and a backtest of simple forecast rules, including the one the dashboard shows.
 resource: ../../scripts/time_series.py
 tags: [analysis, population, iml, xfer, forecast]
-generated: { by: claude-code/claude-fable-5-1, at: 2026-11-02T02:05:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: forecast-module
     resource: ../../src/sc_jail/forecast.py
@@ -70,7 +70,7 @@ record. It writes `summary.json` and `report.html` into each [weekly run](weekly
 
 # Limits
 
-Six weeks of data support a weekday pattern but not seasonality, holidays, or a trend;
+The six weeks of data behind this backtest support a weekday pattern but not seasonality, holidays, or a trend;
 the rule will lag any sustained rise or fall. Thin days (outages) are kept when they reach 24
 observations and can distort both the average and the next day's forecast. Re-run the
 backtest as the archive grows and change the dashboard rule only if another simple rule

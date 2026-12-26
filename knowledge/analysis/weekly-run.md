@@ -4,9 +4,12 @@ title: Weekly analysis run
 description: Local weekly job that refreshes the archive mirror and rebuilds every analysis product into a dated folder, run by the SC-Jail-Weekly-Analysis task.
 resource: ../../scripts/weekly_analysis.py
 tags: [analysis, local, operations]
-generated: { by: claude-code/claude-fable-5-1, at: 2026-11-02T02:05:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:10:37Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
+  - id: run-dec23
+    resource: ../../data/analysis/weekly/2026-12-23/run.json
+    title: Weekly run status, completion time and readout readiness (local aggregate output, 2026-12-23)
   - id: analysis-l139
     resource: https://github.com/jpbranson/sc-jail/blob/61a6e3a/docs/ANALYSIS.md?plain=1#L139-L175
     title: docs/ANALYSIS.md lines 139-175, before the OKF migration
@@ -45,20 +48,27 @@ The `SC-Jail-Weekly-Analysis` Windows task
 `scripts/run-weekly-analysis.ps1`, which adds the bundled gcloud CLI to `PATH` and
 appends a start line and an exit line per run to `.runtime/weekly-analysis.log` (full output in
 `weekly-analysis.out.log` and `.err.log`). The task runs only while the owner is signed
-in, stores no password, and starts at the next opportunity if a run was missed. Install
+in, stores no password, and starts at the next opportunity if a run was missed. A run that is cut
+off partway is not restarted. Install
 or update it with `scripts\install-weekly-task.ps1`; remove it with
 `Unregister-ScheduledTask SC-Jail-Weekly-Analysis`. If a run fails with an rsync error,
 run `gcloud auth login` again.
 
 Readouts: each analysis records whether it has enough collection time for its first
 readout (`readout_ready` in its `summary.json`). Before then its report is marked
-preliminary. Collection began on September 19, 2026, so readouts become available on or
-after October 17 (bond, court timing), October 19 (length of stay), and December 18
-(re-booking). Reconciliation and court match rates are usable now.
+preliminary. Collection began on September 19, 2026. The length-of-stay, bond, and court readouts
+have been ready since October 21. Collection reached 90 days on December 18, and the
+[re-booking](rebooking.md) readout became available on December 23. Reconciliation and
+court match rates are also available.
 
-Latest weekly run recorded here (September 30, 2026): all ten steps were ok in about 14 minutes
-(the panel took 647 seconds), with no readout ready yet. The October 7 and 14 runs, if any, are
-not recorded; their output is only on the owner's Windows machine. The owner's machine also holds
-the October 21 and 28 runs; on October 28 all ten steps were ok (the panel took 2,247 seconds),
-with the length-of-stay, bond, and court readouts ready. The time-series step was added on
-November 2, 2026 and takes about 45 seconds on the mirror.
+Every Wednesday run from September 30 to December 9, 2026 completed with all steps ok. Run time
+grew from 14 to 99 minutes: on December 9 the panel took 80 minutes and reconciliation 17. The
+December 16 run was cut off when the machine shut down unexpectedly at 09:38 Central, during the
+panel step. It left a `.partial-*` folder and was not rerun. The time-series step was added on
+November 2, 2026.
+
+The December 23 run completed all 11 steps in 115 minutes, finishing at 16:55 UTC. The
+mirror included the 14:45 UTC roster. All four readouts were ready, with up to 95 days
+of follow-up.[^run-dec23]
+
+[^run-dec23]: Weekly run status, completion time and readout readiness, December 23, 2026

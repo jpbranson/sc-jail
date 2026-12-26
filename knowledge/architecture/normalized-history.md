@@ -4,7 +4,7 @@ title: Normalized history storage
 description: Schema 2 stores each source's normalized data as a daily full checkpoint plus checksummed quarter-hour change logs inside immutable observation manifests.
 resource: ../../src/sc_jail/history.py
 tags: [storage, provenance]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T01:54:59Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: storage-l1
@@ -52,7 +52,7 @@ for current exports, reconstruction, or maintenance.
 # Working cache and recovery
 
 The mutable file at `private/checkpoints/{source}.json.gz` contains the current
-normalized state, active IDs, and cumulative seen IDs. This working cache is
+normalized state, active IDs, and cumulative seen IDs (court reports keep only the current IDs). This working cache is
 overwritten, not appended, and lets collection calculate changes with one state
 read instead of replaying cloud history. Before collecting, `archive.reconcile_source`
 finds committed manifests after either projection cursor, including previous slots,

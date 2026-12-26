@@ -1,10 +1,10 @@
 ---
 type: Decision
 title: End each run before the next slot starts
-description: A collector run ends before its quarter hour does and Scheduler makes one retry instead of two, so a county stall no longer costs the next slot for both sources.
+description: Shorter budgets for late starts and a Scheduler retry count of one reduce the risk of a slow run delaying the next quarter hour.
 tags: [monitoring, cloud, availability]
 decided: 2026-12-22
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:07:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:09:34Z }
 sources:
   - id: pipeline
     resource: ../../src/sc_jail/pipeline.py
@@ -20,15 +20,16 @@ sources:
     title: Replay of the retry limits over 1,673 collector runs, December 9 to 22, 2026
 ---
 
-End every collector run before its quarter hour does, and set Cloud Scheduler to one retry
-instead of two (owner direction). Scheduler does not start a slot while the previous slot's run
+Reserve time at the end of each quarter hour and reduce the Cloud Scheduler retry count
+from two to one (owner direction). Scheduler does not start a slot while the previous slot's run
 or retries are outstanding, so a stalled IML site cost the next slot for both sources. From
 December 17 to 22 this lost 19 slots, which is every missing XFER observation in that time.
 
-A run's population work now ends 540 seconds after it starts or 45 seconds before the slot
-ends, whichever is sooner, and its supplements and repeat-visit refresh end at 570 seconds or
-30 seconds before.[^pipeline] A run that starts on time is unaffected; only late retries are
-shortened. The margin is 30 seconds because six of 1,673 runs passed their final deadline by up
+Population collection has a budget of 540 seconds or until 45 seconds before the slot ends,
+whichever comes first. Supplements and repeat visits have 570 seconds or until 30 seconds
+before the boundary.[^pipeline] On-time runs keep their full budgets. Late starts, including
+manual runs and retries, can have less time. Storage operations can still run past the boundary.
+The margin is 30 seconds because six of 1,673 runs passed their final deadline by up
 to 20 seconds. Scheduler started the next slot on time after runs that ended 2 to 6 seconds
 before it.[^replay]
 
@@ -39,7 +40,7 @@ came due.[^deploy-script]
 
 Replayed over the recorded runs, the two changes together free all 19 skipped slots from
 December 17 to 22 and cut off four roster scans that finished late. From December 9 to 17 they
-free seven slots and cut off four scans. In the later window the time limit alone frees 12
+free all six skipped slots and cut off four scans. In the later window the time limit alone frees 12
 slots, and the retry count alone frees 11. The replay shows that a slot could have started, not
 that its IML scan would have succeeded.[^replay]
 
@@ -51,7 +52,8 @@ It was [deployed on December 22](../deployments/2026-12-22.md) at 20:57 UTC, so 
 December 29, seven days later: slots that never started because the previous slot was still
 running, against 19 in 515 slots, with none as the target.
 
-Related: [monitoring and limits](../operations/monitoring-and-limits.md).
+See [monitoring and limits](../operations/monitoring-and-limits.md) and the
+[December 26 correction for late retries](2026-12-26-preserve-successful-observations.md).
 
 [^pipeline]: Collection pipeline with the slot-bounded deadlines
 [^deploy-script]: Deployment script with the Scheduler retry settings

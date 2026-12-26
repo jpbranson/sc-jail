@@ -4,7 +4,7 @@ title: Owner setup and deployment
 description: How to deploy or update sc-jail with scripts/deploy_gcp.py, including dry runs, deferred Scheduler activation, image rollback, and post-deploy checks.
 resource: ../../scripts/deploy_gcp.py
 tags: [cloud, deployment, operations]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-15T16:45:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:09:34Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: cloud-l271
@@ -98,7 +98,8 @@ collector calls are rejected and the dashboard identity has no access to
 An immediate manual Scheduler run can replay an expired scheduled timestamp and
 be correctly skipped. Wait for the next regular quarter hour, or use an
 authenticated `POST /collect` without a Scheduler timestamp to verify a current
-collection; do not bypass the collector's stale-replay check.
+collection. Keep the stale-replay check enabled. Send the request early in a quarter hour
+because the population budget expires 45 seconds before the next slot.
 
 The Linux container and staged deployment were verified on September 22, 2026.
 The service setup and scheduler activation are separate so archive migration

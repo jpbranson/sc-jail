@@ -5,7 +5,7 @@ description: Most court-date changes appear after a listed date passes, so daily
 tags: [iml-details, courts, data-quality]
 affects: IML details
 first_seen: 2026-09-25
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:23:33Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l27
@@ -20,6 +20,10 @@ sources:
 Court dates rarely move before the hearing arrives; most changes appear after a listed date passes.
 
 # Latest evidence
+
+The [December 23 court analysis](../analysis/court-linkage.md) found 15,206 passed
+dates replaced by a new one (median 13 days to the next date) and 22 resets before
+the hearing date.
 
 Sept 19 to 30: 1,891 changes where a passed date was replaced (median 9 days to the next date), 3
 resets seen before the hearing date (Sept 30 court linkage). Sept 19 to 25: 1,212 and 1.

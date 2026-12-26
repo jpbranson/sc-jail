@@ -1,7 +1,7 @@
 # Current
 
-* [December 22 deployment](2026-12-22.md) - Image from main at 95ba4bd that ends each collector run before the next slot starts, with one Scheduler retry instead of two; the current deployment as of December 22, 2026.
-* [Retained images and rollback](retained-images.md) - Which container images remain available for rollback under the image cleanup policy, as recorded after the December 22 deployment.
+* [December 22 deployment](2026-12-22.md) - The December 22 deployment of main at 95ba4bd shortened collection budgets for late starts and lowered the Scheduler retry count from two to one.
+* [Retained images and rollback](retained-images.md) - Which container images remain available for rollback under the image cleanup policy, checked December 26, 2026.
 
 # Superseded
 

@@ -5,11 +5,14 @@ description: The IML server can answer every request with a Java stack trace and
 tags: [iml, availability]
 affects: IML roster
 first_seen: 2026-10-15
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-15T16:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: iml-parser
     resource: ../../src/sc_jail/iml.py
     title: IML roster parser
+  - id: archive-2026-12-16
+    resource: ../architecture/archive-layout.md
+    title: Public index history and failure records in the local archive copy of December 16, 2026
 ---
 
 # Issue
@@ -30,6 +33,12 @@ range missing; possible login, error, or layout change". A manual request at 16:
 the same page for both the landing page and the roster search. Record-page collection waited
 for a complete roster throughout. The eight missed slots cannot be backfilled.
 
+The fault returned the same day and lasted longer. From 19:30 UTC on October 15 every attempt
+failed: first this error page (`org.apache.jasper.JasperException`, then
+`org.hibernate.SessionException`), then read timeouts, then 461 HTTP status errors from 21:15 to
+20:08 UTC on October 16. No roster was collected for the 99 slots from October 15, 19:30 to
+October 16, 20:00 UTC. XFER had no failure and missed no slot in that time.[^archive-2026-12-16]
+
 # Handling
 
 The roster parser[^iml-parser] reports this page as "IML server error (<exception class>)",
@@ -39,3 +48,4 @@ query values. Health and retries are unchanged. See
 [monitoring and limits](../operations/monitoring-and-limits.md).
 
 [^iml-parser]: IML roster parser
+[^archive-2026-12-16]: Public index history and failure records in the local archive copy of December 16, 2026

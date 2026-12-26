@@ -1,6 +1,10 @@
+# 2026-12-26
+
+* [Preserve successful observations on late retries](2026-12-26-preserve-successful-observations.md) - Check the replay deadline only when a committed observation still needs to be applied to a checkpoint or the public index.
+
 # 2026-12-22
 
-* [End each run before the next slot starts](2026-12-22-end-runs-before-next-slot.md) - A collector run ends before its quarter hour does and Scheduler makes one retry instead of two, so a county stall no longer costs the next slot for both sources.
+* [End each run before the next slot starts](2026-12-22-end-runs-before-next-slot.md) - Shorter budgets for late starts and a Scheduler retry count of one reduce the risk of a slow run delaying the next quarter hour.
 
 # 2026-12-17
 

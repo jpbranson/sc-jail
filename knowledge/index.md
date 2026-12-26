@@ -11,7 +11,7 @@ okf_version: "0.2"
 # What is measured
 
 * [Sources](sources/index.md) - The IML roster and record pages, the XFER jail workbook and court reports, and how each is collected.
-* [Measures](measures/index.md) - Definitions of the IML population, XFER bookings, arrivals and departures, and repeat visits.
+* [Measures](measures/index.md) - Definitions of the IML population, XFER bookings, arrivals and departures, the population forecast, and repeat visits.
 * [Source quality](source-quality/index.md) - Source behaviors that affect collection and analysis, each with first-seen date, latest evidence, and handling.
 
 # How it works

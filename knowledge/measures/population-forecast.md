@@ -4,7 +4,7 @@ title: Population forecast
 description: The dashboard's seven-day forecast of each source's daily average population is the latest complete day's level shifted by the usual weekday difference, shown against what actually happened.
 resource: ../../src/sc_jail/forecast.py
 tags: [population, dashboard, forecast, iml, xfer]
-generated: { by: claude-code/claude-fable-5-1, at: 2026-11-02T02:05:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: forecast-module
     resource: ../../src/sc_jail/forecast.py
@@ -20,7 +20,8 @@ dashboard's "Population forecast" panel shows:[^forecast-module]
   days only (strictly between the first and last observed dates, at least 24 of 96 slots).
 - **Forecast made the day before:** for each past day, what the rule predicted from the
   previous complete day; blank after a missing day. The values table lists the signed miss
-  (forecast minus actual) and the average one-day miss over the days scored.
+  (forecast minus actual); a caption gives the average size of the one-day miss over the days
+  scored.
 - **The week ahead:** seven daily forecasts from the latest complete day, each with the range
   that held 80% of the rule's past misses at that distance ahead.
 

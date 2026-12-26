@@ -4,7 +4,7 @@ title: Analysis steps result
 description: The September 26, 2026 weekly analysis run and staged analyses, with readout dates and the source findings that changed the design.
 tags: [history, analysis]
 date: 2026-09-26
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T01:54:59Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:10:37Z }
 sources:
   - id: plan-l299
     resource: https://github.com/jpbranson/sc-jail/blob/61a6e3a/PLAN.md?plain=1#L299-L320
@@ -29,7 +29,7 @@ October 17 (bond, court timing), October 19 (length of stay), and December 18
 
 Findings that changed the design: record pages [fill in over the first day](../source-quality/iml-details-fill-in.md) (charges a
 median of 6.5 hours after a booking appears, the bond decision 20.5 hours), so groups use
-the filled-in page; XFER lists about 137 [long-held bookings the IML roster never shows](../source-quality/iml-xfer-hidden-bookings.md); and
+the filled-in page. XFER lists about 137 [long-held bookings absent from the aligned roster](../source-quality/iml-xfer-hidden-bookings.md), and
 most General Sessions entries are marked "Sentenced", which may make the profile's
 pretrial count too low. That last point needs checking against court records before any
 definition changes ([open question](../questions/sentenced-meaning.md)). Progress and open items are in the [next-steps run log](next-steps-run-2026-09.md).

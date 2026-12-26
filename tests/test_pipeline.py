@@ -55,7 +55,7 @@ def test_population_sources_share_an_overall_deadline(tmp_path, monkeypatch):
     assert budgets == [("iml", 420), ("xfer", 130)]
 
 
-def test_late_retry_ends_before_the_next_slot(tmp_path, monkeypatch):
+def test_late_retry_shortens_collection_budgets(tmp_path, monkeypatch):
     from sc_jail import pipeline, repeats, supplemental
 
     clock = [100.0]
@@ -85,6 +85,80 @@ def test_late_retry_ends_before_the_next_slot(tmp_path, monkeypatch):
     assert result["sources"]["iml"]["status"] == "failed"
     assert budgets == [255]
     assert deadlines == [started + 270] * 2
+
+
+def test_stalled_retry_preserves_workbook_freshness_during_slow_writes(tmp_path, monkeypatch):
+    from sc_jail import pipeline, supplemental
+    from sc_jail.web import create_app
+
+    store = LocalStore(tmp_path)
+    slot = slot_for(datetime.now(timezone.utc))
+    collect_all(Config(), store, adapters={"xfer": lambda *_: payload()}, now=lambda: slot)
+    before = read_json(store, INDEX_KEY)[0]["sources"]["xfer"]
+    clock = [600.0]
+    write = store.write
+
+    def slow_write(key, *args, **kwargs):
+        if key == INDEX_KEY:
+            clock[0] += 12
+        return write(key, *args, **kwargs)
+
+    def stalled_iml(config, *_):
+        clock[0] += config.iml_timeout
+        raise SourceError("Test stall")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("No more source requests should be made")
+
+    monkeypatch.setattr(store, "write", slow_write)
+    monkeypatch.setattr(pipeline.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(pipeline, "SOURCES", {"iml": stalled_iml, "xfer": unexpected})
+    monkeypatch.setattr(supplemental, "collect_courts", unexpected)
+    monkeypatch.setattr(supplemental, "collect_details", unexpected)
+    result = collect_all(
+        Config(), store, scheduled_at=slot, now=lambda: slot + timedelta(seconds=clock[0])
+    )
+    assert result["sources"]["iml"]["status"] == "failed"
+    assert result["sources"]["xfer"]["status"] == "already_collected"
+    assert read_json(store, INDEX_KEY)[0]["sources"]["xfer"] == before
+    assert not store.keys("private/failures/xfer/")
+    client = create_app(Config(), store).test_client()
+    assert client.get("/api/freshness/xfer").status_code == 200
+    assert client.get("/api/freshness/iml").status_code == 503
+
+
+def test_already_collected_slot_needs_no_replay_budget(tmp_path):
+    store = LocalStore(tmp_path)
+    adapters = {"iml": lambda *_: payload(), "xfer": lambda *_: payload()}
+    collect_all(Config(), store, adapters=adapters, now=lambda: NOW)
+    result = collect_all(
+        Config(), store, adapters=adapters, scheduled_at=NOW,
+        now=lambda: NOW + timedelta(seconds=870),
+    )
+    assert result["status"] == "success"
+    for source in adapters:
+        assert result["sources"][source]["status"] == "already_collected"
+        assert not store.keys(f"private/failures/{source}/")
+
+
+@pytest.mark.parametrize("missing", ["checkpoint", "public"])
+def test_late_retry_defers_real_replay_until_budget_returns(tmp_path, missing):
+    from sc_jail.archive import reconcile_source
+    from sc_jail.history import HistoryError
+
+    store = LocalStore(tmp_path)
+    collect_all(Config(), store, adapters={"xfer": lambda *_: payload()}, now=lambda: NOW)
+    public = read_json(store, INDEX_KEY)[0]["sources"]["xfer"]
+    expected = public["current"]
+    if missing == "checkpoint":
+        store.path("private/checkpoints/xfer.json.gz").write_bytes(b"corrupt")
+    else:
+        public = {}
+    with pytest.raises(HistoryError, match="reconciliation will resume"):
+        reconcile_source(store, "xfer", NOW, public=public, deadline=0)
+    checkpoint, _ = reconcile_source(store, "xfer", NOW, public=public)
+    assert checkpoint["slot"] == NOW.isoformat()
+    assert public["current"] == expected
 
 
 def test_slot_alignment_converts_timezone_first():

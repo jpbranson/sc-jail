@@ -1,11 +1,11 @@
 ---
 type: Source Quality Issue
 title: Roster pagination shifts mid-scan
-description: The IML roster total often changes during a scan, shifting pagination, so the scan is rejected and retried (about 20 to 50 times a day).
+description: The IML roster total often changes during a scan, shifting pagination; since November 13, 2026 the scan continues if the last accepted page is unchanged, and about 4 to 6 scans a day are still rejected, against 20 to 50 before.
 tags: [iml, population, cost, data-quality]
 affects: IML roster
 first_seen: 2026-09-23
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T04:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l31
@@ -17,10 +17,16 @@ sources:
 
 # Issue
 
-The roster total often changes during a scan of about 110 pages, shifting pagination; the scan is rejected
-and retried.
+The roster total often changes during a scan of about 100 pages, shifting pagination. Since
+November 13, 2026 the scan continues if the last accepted page is unchanged; otherwise it is
+rejected and retried.
 
 # Latest evidence
+
+Since the November 13 change, about 4 to 6 scans a day are rejected, against 20 to 50 before: 73
+from Nov 19 to Dec 9 (1,968 slots), 34 from Dec 9 to 17 (750 slots), and 25 from Dec 17 to 21
+(423 slots). Most had earlier pages changed; see
+[monitoring and limits](../operations/monitoring-and-limits.md).
 
 Nov 13 investigation, using the local archive mirror through Nov 11 and aggregates only:
 

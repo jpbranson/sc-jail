@@ -5,7 +5,7 @@ description: IML can withdraw a listed release date and list it again later, so 
 tags: [iml, data-quality]
 affects: IML roster
 first_seen: 2026-09-19
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:21:22Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l14
@@ -21,7 +21,9 @@ A listed release date can be withdrawn and relisted.
 
 # Latest evidence
 
-1 booking by Sept 30 (weekly panel), the same count as by Sept 23.
+The [December 23 panel](../analysis/booking-panel.md) counted eight bookings with
+a release date withdrawn or changed, up from seven on December 9 and one on both
+September 30 and September 23.
 
 # Handling
 

@@ -3,9 +3,15 @@ type: Reference
 title: Monitoring and limits
 description: Health and freshness endpoints, uptime alerts, the tracker health object, retry behavior, collector time limits, and known alert patterns.
 tags: [monitoring, operations]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T23:32:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:20:34Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
+  - id: collector-dec26
+    resource: https://console.cloud.google.com/logs/query?project=sc-jail-research-20260922
+    title: Collector POST requests, collection summaries and errors from December 21 to 26, 2026
+  - id: history-dec26
+    resource: ../architecture/archive-layout.md
+    title: Public index history for both population sources, read December 26, 2026
   - id: cloud-l467
     resource: https://github.com/jpbranson/sc-jail/blob/61a6e3a/docs/CLOUD.md?plain=1#L467-L524
     title: docs/CLOUD.md lines 467-524, before the OKF migration
@@ -45,9 +51,9 @@ sources:
   attempt finishes within the slot's first ten minutes. Cloud Scheduler retries until both
   its retry count (one; two before the [December 22 deployment](../deployments/2026-12-22.md))
   and 600 seconds are reached, so a slot whose attempts fail quickly can get more retries than
-  the count, and it does not start the next slot while a run or retry is outstanding. Since
-  that deployment each run also
-  [ends before its slot does](../decisions/2026-12-22-end-runs-before-next-slot.md).
+  the count, and it does not start the next slot while a run or retry is outstanding. The
+  [shorter budgets for late starts](../decisions/2026-12-22-end-runs-before-next-slot.md)
+  leave time for publication. Slow storage writes can still overrun the slot.
   Successful sources are not fetched again. Supplemental or repeat-analysis failures alone
   do not fail the collector request or trigger these retries; their freshness checks expose
   the problem.
@@ -60,11 +66,13 @@ sources:
   and 23 as the roster total fell during every attempt, apparently while released
   records were purged ([source-quality issue](../source-quality/iml-0700-roster-shrinks.md));
   the 07:15 slot succeeded each time. It is not nightly: after the
-  cutover it failed on September 23, then on October 9, 11, 12, and 13. From the 0.2.0 release through September 26
+  cutover it failed on September 23, then on 13 days from October 4 to November 2, and in standard
+  time the 08:00 slot failed instead, until November 11. From the 0.2.0 release through September 26
   01:15 UTC, five roster slots were missed at scattered times, and the population alert
   (more than one checker failing for 15 minutes) fired once, for the September 23 07:00
-  slot. About 20 to 50 times a day an IML scan fails when
-  [pagination shifts](../source-quality/iml-pagination-shift.md) and Scheduler retries it, so
+  slot. When
+  [pagination shifts](../source-quality/iml-pagination-shift.md) an IML scan can fail (20 to 50 times a
+  day until November 13, about 4 to 6 since) and Scheduler retries it, so
   `/api/freshness` returns 503 for about five minutes until the retry succeeds; these blips are
   too short to alert. When every attempt in a slot shifts, the slot is missed and the 503 can
   last long enough to alert. The record-page alert fired twice on
@@ -92,7 +100,8 @@ sources:
   "IML server error (<exception class>)" rather than a possible layout change
   ([source-quality issue](../source-quality/iml-server-error-page.md)). The outage opened a
   population incident (14:39 to 16:24 UTC) and record-page and repeat-visit incidents (15:22
-  and 15:20 to 16:26 UTC).
+  and 15:20 to 16:26 UTC). The fault returned at 19:30 UTC the same day, and no roster was collected
+  for the 99 slots through 20:00 UTC on October 16. The incidents of that outage were not checked.
 - From October 6, 20:15 UTC to October 15, 16:50 UTC, Monitoring recorded 34 incidents, all
   closed: 28 population (one to six a day from October 8, nearly all runs of shifted scans or
   a missed 07:00 slot), three record-page (October 9, 14, and 15), two court-report (October
@@ -242,8 +251,8 @@ sources:
   page failed with "IML detail identity does not match its roster entry" in the 06:00 slot
   and parsed on its hourly retry. The same error failed one page on November 24 and one on
   December 3, each for one pass. "Unrecognized IML detail field row" also failed passes on
-  November 19 to 21, before the December 8 failure; whether those pages carried the
-  [unlabeled value](../source-quality/iml-details-unlabeled-inmate-value.md) was not checked.
+  November 19 to 21, before the December 8 failure; one page with the same
+  [unlabeled value](../source-quality/iml-details-unlabeled-inmate-value.md) failed 28 times.
 - From the 09:45 UTC slot on December 17 to the 19:15 UTC slot on December 21 (423 slots, on
   the December 9 images), the archive has no IML observation for 51 slots (two on December
   18, ten on December 19, 17 on December 20, and 22 on December 21) and no XFER observation
@@ -254,8 +263,8 @@ sources:
   apart through 04:50 on December 21, with pagination shifts instead of timeouts in the
   02:00 slot on December 19. They lasted up to 41 minutes, except 08:01 to 10:40 on December
   20, 08:13 to 12:07 on December 21, and 73 minutes from 15:01 on December 21. The cause is
-  not known ([source-quality issue](../source-quality/iml-five-hour-stalls.md)). XFER, on another county host, had no read timeout. One IML read timeout at
-  about 05:30 UTC on each day from December 11 predates this; earlier days were not checked.
+  not known ([source-quality issue](../source-quality/iml-five-hour-stalls.md)). XFER, on another county host, had no read timeout. The daily IML read
+  timeout at about 05:30 UTC predates this and goes back to September.
   Of 137 failed IML attempts (32.4 per 100 slots, against 9.5), 92 were county
   read timeouts (49 on the opening search, 41 on a roster page, and two on the re-read after
   a total change; three on December 18, 11 on December 19, 43 on December 20, and 35 on
@@ -302,6 +311,20 @@ sources:
   refresh was deferred three times (03:09, 13:39, and 13:54 UTC) and caught up without the
   runbook. The collector returned no HTTP 500 and logged no "Slow write of" warning. All
   freshness checks were healthy at 18:34 UTC on December 22.
+- **Interim check through the December 26, 20:45 UTC slot.** Collector POST logs show
+  no HTTP 500s in the first 99 scheduled slots after the [gzip deployment](../deployments/2026-12-21.md)
+  or the next 384 after the [retry change](../deployments/2026-12-22.md). The first window
+  had three slots with no request. Every slot from December 22 at 21:00 UTC had both a
+  request and a collection summary. The seven-day reviews are due December 28 for HTTP 500s
+  and December 29 for skipped slots.[^collector-dec26]
+- Of those 384 slots, 362 had IML observations and all 384 had XFER observations in the
+  public index.[^history-dec26] On December 23, eight successful workbook collections had
+  a late retry with a `HistoryError` and a failed XFER status in the logs. The affected
+  slots were 08:15, 08:30, 16:45, 17:00, 17:15, 18:15, 18:30 and 18:45 UTC.[^collector-dec26]
+  The December 22 collector could flag a current workbook as failed when the replay
+  budget ran out. Check the slot's committed observation and index before counting it
+  as missing. See the
+  [December 26 correction](../decisions/2026-12-26-preserve-successful-observations.md).
 - **Repeat-visit backlog runbook.** When `/api/freshness/repeat_visits` stays 503 and
   collector logs show "Repeat-visit refresh deferred" or "Collector lease is too close to
   expiry": pause the `sc-jail-quarter-hour` Scheduler job, wait until
@@ -328,3 +351,5 @@ sources:
   record application/parser versions and a source-content build identifier.
 
 [^courts-parser]: Court report parser, version 2
+[^collector-dec26]: Cloud Run collector request and application logs, December 21 to 26, 2026
+[^history-dec26]: Public index history for IML and XFER, read December 26, 2026

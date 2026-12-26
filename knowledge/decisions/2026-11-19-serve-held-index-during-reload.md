@@ -4,7 +4,7 @@ title: Serve the held index while a dashboard reload waits
 description: While one dashboard request reloads the public index, other requests use the index already held, and the dashboard runs on 1 vCPU and accepts four requests at once, so a slow storage read no longer blocks pages and charts.
 tags: [dashboard, monitoring, operations, cost]
 decided: 2026-11-19
-generated: { by: claude-code/claude-fable-5-2, at: 2026-11-19T02:37:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: dashboard
     resource: ../../src/sc_jail/web.py
@@ -44,7 +44,7 @@ three alternatives: a short timeout on dashboard reads at 0.25 vCPU, which costs
 leaves the page stale until the instance is replaced; a second dashboard instance; and
 keeping only the slow-read log.
 
-Cost, estimated at us-central1 list prices and not yet measured: the dashboard was billed
+Cost, as estimated at the time at us-central1 list prices: the dashboard was billed
 about 1,400 instance-seconds a day from November 15 to 18 (Cloud Monitoring), which is about
 10,600 vCPU-seconds a month at 0.25 vCPU and about 42,600 at 1 vCPU. The difference is
 about $0.80 a month. It applies in both
@@ -53,7 +53,10 @@ about $0.80 a month. It applies in both
 180,000 vCPU-second free allowance. A repeat of the
 November 18 slowdown would cost about $0.90 a day at 1 vCPU until the instance is replaced,
 against about $0.26 at 0.25 vCPU. The no-allowance projection was already above the
-[$5 target](2026-09-26-under-5-dollars.md) before this change.
+[$5 target](2026-09-26-under-5-dollars.md) before this change. Measured since, the dashboard ran
+660 to 775 instance-seconds a day from November 18 to December 22, about half the estimate, or 20,000
+to 23,500 vCPU-seconds a month
+([December 22 measurement](../cost/measured-usage-2026-12-22.md)).
 
 Known limits:
 

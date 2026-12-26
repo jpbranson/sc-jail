@@ -3,9 +3,8 @@ type: Run Log
 title: "Flight log: next-steps execution"
 description: Status board, human review queue, and timestamped log of the run that started September 26, 2026 to complete the post-0.2.0 next steps.
 tags: [history, analysis, operations, cost]
-stale_after: 2026-10-17T00:00:00Z
 date: 2026-09-26
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:21:22Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: flight-log-l1
@@ -46,11 +45,11 @@ stated), `waiting on data` (earliest date stated), `blocked` (see human review).
 | 1c | [IML-vs-XFER reconciliation](../analysis/source-reconciliation.md) | done |
 | 1d | [Source-quality log](../source-quality/index.md) | done |
 | 1e | Weekly Windows scheduled task (runs late if missed) | done |
-| 2 | [Length of stay](../analysis/length-of-stay.md) for new bookings (Kaplan-Meier) | waiting on data: code, tests, and a preliminary run done; first readout needs 30 days of collection (on or after 2026-10-19) |
-| 3 | [Money bond](../analysis/money-bond.md) and pretrial detention | waiting on data: code, tests, and a preliminary run done; first readout needs ~4 weeks (on or after 2026-10-17) |
-| 4 | [Court linkage](../analysis/court-linkage.md): match rates, postponements, commitment-to-indictment | partial: match rates done (ready now); court-date and indictment timing waiting on data (4–8 weeks, 2026-10-17 to 11-14) |
-| 5 | [Repeat-booking measures](../analysis/rebooking.md) (~90 days of coverage) | waiting on data: code, tests, and a preliminary run done; readout needs 90 days (on or after 2026-12-18) |
-| 6 | [Billing and usage review](../cost/measured-usage-2026-09-26.md) (first-week review due ~Sept 29) | partial: usage measured and priced against the $5 target (weekly re-check added); budget alert lowered to $5 (approved); actual charges and a cost lever if allowances are shared still need the owner (review items 2 and 4) |
+| 2 | [Length of stay](../analysis/length-of-stay.md) for new bookings (Kaplan-Meier) | done: the 30-day readout has been ready since the 2026-10-21 weekly run; December 23 results are in the note |
+| 3 | [Money bond](../analysis/money-bond.md) and pretrial detention | done: the 28-day readout has been ready since the 2026-10-21 weekly run; December 23 results are in the note |
+| 4 | [Court linkage](../analysis/court-linkage.md): match rates, postponements, commitment-to-indictment | partial: match rates and court-date timing done (ready since the 2026-10-21 weekly run); indictment timing for new bookings still has too few cases (12 by 2026-12-23) |
+| 5 | [Repeat-booking measures](../analysis/rebooking.md) (~90 days of coverage) | done. The December 23 weekly run delivered the first 90-day readout with 95 days of coverage. |
+| 6 | [Billing and usage review](../cost/measured-usage-2026-12-22.md) | partial. Weekly projections and the approved $5 alert are in place. Actual charges and the choice of cost controls still need the owner (items 2 and 4). |
 | 7 | [Restore drill](../operations/restore-drill-2026-09-26.md) into a separate archive | done |
 | 8 | Nightly 07:00 UTC IML [alert noise check](../operations/monitoring-and-limits.md) | done (no change needed) |
 | 9 | Remove one-time `SC-Jail-Stop-Collection` Windows task | done |
@@ -59,8 +58,8 @@ stated), `waiting on data` (earliest date stated), `blocked` (see human review).
 
 1. [What does "Sentenced" mean on a General Sessions case entry?](../questions/sentenced-meaning.md)
    (found 2026-09-25, step 4)
-2. [Which case applies to the $5 target: $0.52 or $5.38 a month?](../questions/cost-allowance-case.md)
-   (step 6)
+2. [Which free allowances apply to the $5 monthly target?](../questions/cost-allowance-case.md)
+   (step 6, [December 22 projection](../cost/measured-usage-2026-12-22.md) of $2.49 or $8.03)
 3. ~~Approve lowering the budget alert from $15 to $5?~~ **Resolved 2026-09-26:** owner
    approved in chat; budget set to $5 USD with thresholds, project filter, and notifications
    verified unchanged. Before/after configs: `.runtime/budget-before-2026-09-26.json`,

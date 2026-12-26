@@ -4,7 +4,7 @@ title: Further analysis plan
 description: Staged plan to turn the archive into measures over time, from the booking panel to length of stay, money bond, court linkage, and trends.
 tags: [analysis]
 date: 2026-09-23
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T01:54:59Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: plan-l254
     resource: https://github.com/jpbranson/sc-jail/blob/61a6e3a/PLAN.md?plain=1#L254-L284
@@ -18,7 +18,7 @@ The following steps turn the archive into measures of what happens over time. Al
 analysis reads local archive copies, keeps person-level files under ignored `data/`,
 and publishes aggregates only.
 
-1. **[Booking panel](booking-panel.md) (now).** Replay committed roster and detail observations into one
+1. **[Booking panel](booking-panel.md) (built).** Replay committed roster and detail observations into one
    private row per booking: first/last seen, presence spans, listed release date and
    when it appeared, outcome (held, released, disappeared without a release date),
    and dated changes in commitment date, case status, charge grade, bond, detainers,

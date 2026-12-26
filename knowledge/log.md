@@ -1,5 +1,43 @@
 # Knowledge bundle update log
 
+## 2026-12-26
+* **Update**: Refreshed [source quality](source-quality/index.md) with December 23
+  [workbook comparisons](analysis/source-reconciliation.md) and court matches, plus the
+  December 26 roster, record-page and court-folder coverage checks.
+* **Update**: Checked [Cloud Run and backups](operations/cloud-deployment.md), refreshed
+  [rollback options](deployments/retained-images.md) and compared [collector logs](operations/monitoring-and-limits.md)
+  with both public histories through December 26 at 20:45 UTC. The seven-day checks remain open.
+* **Update**: Added the December 23 [panel](analysis/booking-panel.md), [profile](analysis/population-profile.md),
+  [trends](analysis/trends.md), [bond](analysis/money-bond.md) and [court](analysis/court-linkage.md)
+  results, updated [ID changes](source-quality/iml-permanent-id-changes.md) and
+  [release corrections](source-quality/iml-release-date-relisted.md), and reconciled the two
+  [usage projections](cost/measured-usage-2026-12-22.md).
+* **Creation**: Recorded the [late retry correction](decisions/2026-12-26-preserve-successful-observations.md)
+  and the [December 23 workbook failures](operations/monitoring-and-limits.md). Clarified how
+  [collection budgets](decisions/2026-12-22-end-runs-before-next-slot.md) work in the
+  [deployment record](deployments/2026-12-22.md), [deployment guide](operations/deploy.md)
+  and [architecture](architecture/system.md), including the collector's storage permissions.
+* **Update**: Recorded the [December 23 run](analysis/weekly-run.md), the first
+  [90-day re-booking readout](analysis/rebooking.md), [record completion times](source-quality/iml-details-fill-in.md)
+  used for [length of stay](analysis/length-of-stay.md), and the current
+  [review queue](history/next-steps-run-2026-09.md).
+* **Update**: Distinguished [absence from one roster](source-quality/iml-xfer-hidden-bookings.md)
+  from prior appearances in [source reconciliation](analysis/source-reconciliation.md) and
+  the [September milestone](history/2026-09-26-analysis-steps.md). Corrected how
+  [roster gaps](source-quality/iml-five-hour-stalls.md) affect arrivals and departures.
+
+## 2026-12-23
+* **Update**: Checked the whole bundle against the code, the live Google Cloud project, the local
+  archive copy, and the weekly run outputs, and corrected what had gone stale. The main changes:
+  the [December 9 results](analysis/weekly-run.md) for the length-of-stay, bond, and court readouts;
+  the unrecorded 99-slot [roster outage](source-quality/iml-server-error-page.md) of October 15 to 16;
+  the current rate of [rejected scans](source-quality/iml-pagination-shift.md); the
+  [2 a.m. Central purge](source-quality/iml-0700-roster-shrinks.md) after the clock change; and the
+  count of slots freed from December 9 to 17 in the
+  [December 22 decision](decisions/2026-12-22-end-runs-before-next-slot.md), six and not seven.
+* **Creation**: Added the [December 22 cost measurement](cost/measured-usage-2026-12-22.md) and
+  updated the open [cost questions](questions/index.md) to match.
+
 ## 2026-12-22
 * **Update**: Recorded the [December 22 deployment](deployments/2026-12-22.md) of the slot-bounded
   run limits and the single Scheduler retry, marked the

@@ -4,7 +4,7 @@ title: 'What does "Sentenced" mean on a General Sessions case entry?'
 description: If IML marks a General Sessions case sentenced when it is bound over, the profile's pretrial count understates pretrial detention by up to about 440 people.
 tags: [iml-details, courts, analysis, data-quality]
 raised: 2026-09-25
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: flight-log-l34
     resource: https://github.com/jpbranson/sc-jail/blob/61a6e3a/FLIGHT_LOG.md?plain=1#L34-L44
@@ -22,7 +22,8 @@ matched to a daily indictment list, 32 have the indicted case open, but only 1 p
 "Sentenced" when it is bound over to the grand jury, the [profile's](../analysis/population-profile.md)
 pretrial count (1,416 on Sept 25) understates pretrial detention by up to about 440 people.
 
-Still open as of October 5, 2026: no later decision or record resolves it. The September 30
+Still open as of December 23, 2026: no later decision or record resolves it. A review on October 7,
+in the unmerged branch `docs/iml-sentenced-review-2026-10-07`, also left it unresolved. The September 30
 weekly run counted 1,471 held people with no case marked sentenced and 1,346 sentenced on some
 cases with others open; of 55 bookings matched to an indictment list, 52 had the indicted case
 open and 2 passed the "no case marked sentenced" test.

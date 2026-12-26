@@ -4,7 +4,7 @@ title: Quarantine unreadable court-report rows
 description: A court report with a few unreadable rows is parsed without them; more than 1% unreadable rows keeps the report unsupported and alerting.
 tags: [xfer-courts, courts, data-quality, monitoring]
 decided: 2026-10-06
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-06T20:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 sources:
   - id: courts-parser
     resource: ../../src/sc_jail/courts.py
@@ -21,7 +21,7 @@ unsupported and the alert still fires, so a format change is not hidden.
 
 The court parser version became 2, so unchanged reports are parsed again once; the
 `--all-versions` export keeps only the newest parse of each report's content.[^courts-parser]
-IML pagination retry behavior is unchanged.
+This decision did not change IML pagination retries.
 
 Related: [monitoring and limits](../operations/monitoring-and-limits.md),
 [XFER court reports](../sources/xfer-court-reports.md).

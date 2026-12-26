@@ -3,7 +3,7 @@ type: Playbook
 title: Tests, lint, and dependency refresh
 description: Run pytest and ruff with the locked dev dependencies, refresh pinned dependencies deliberately, and the recorded heading-repair and live-check results.
 tags: [testing, operations]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T01:54:59Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: readme-l217
@@ -29,7 +29,7 @@ checks/leases, and dashboard empty/stale/error states. The checked-in Excel
 # Builds and dependencies
 
 Cloud Build runs the same tests and lint checks before building a deployable
-image. Runtime, development, build-tool, and container-base versions are pinned.
+image, except the knowledge-bundle test, because `knowledge/` is not uploaded. Runtime, development, build-tool, and container-base versions are pinned.
 To refresh runtime dependencies, first update the direct pins in `pyproject.toml`
 as needed, then run `python scripts/lock_dependencies.py`, review `requirements.lock`,
 and repeat the checks above on Python 3.13 and Linux before deployment. That script
@@ -38,7 +38,7 @@ those pins explicitly when changing test or build tools. See the
 [technical audit and refactoring decisions](../history/2026-09-23-technical-audit.md) for the
 recovery, backup, performance, and failure-mode changes.
 
-# Recorded results
+# Recorded results, September 2026
 
 The [repeated-heading correction](repair-xfer-headings.md) repaired 39 historical XFER
 observations, removing 20,168 heading rows across those observations. The latest repaired report

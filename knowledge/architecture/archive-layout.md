@@ -3,7 +3,7 @@ type: Reference
 title: Archive layout and meaning
 description: The data/ (or bucket) layout of public index, private checkpoints, observations, blobs, court reports, analytics, repairs, and failure records, and what it retains.
 tags: [storage, privacy, provenance]
-generated: { by: claude-code/claude-fable-5-2, at: 2026-12-17T11:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: readme-l157
@@ -61,7 +61,8 @@ for commands. Legacy migration backups are retained.
 A failed or incomplete source never becomes a zero count. Last good data remains
 visible with a failure or overdue notice. The two sources fail independently.
 Repeated successful work in the same quarter hour is skipped.
-(The [XFER jail workbook](../sources/xfer-jail-workbook.md) is still downloaded every time.)
+(Each new quarter hour still downloads the [XFER jail workbook](../sources/xfer-jail-workbook.md),
+even when it is unchanged.)
 
 # Retention and privacy
 

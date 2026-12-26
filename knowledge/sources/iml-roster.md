@@ -4,7 +4,7 @@ title: IML roster
 description: The public Shelby County IML roster, read 30 records per page with at most two concurrent pages and accepted only when its range, total, and IDs validate.
 resource: https://imljail.shelbycountytn.gov/IML
 tags: [iml, population]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-13T04:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T03:19:00Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:06:36Z }
 sources:
   - id: readme-l145
@@ -27,9 +27,13 @@ only size field is a hidden `quantity`, and on November 13, 2026 a `quantity` of
 search and on a later page both still returned 30 rows.
 Rows are ordered by booking number. When the total changes mid-scan, the scan re-reads the
 last accepted page and continues against the new total only if that page is unchanged
-([decision](../decisions/2026-11-13-resume-after-verified-roster-change.md)); pages archived
-after such a change show the new total in their "of N" range. Its scan has a seven-minute budget; population sources share
-a nine-minute deadline so a slow IML scan leaves a bounded allowance for XFER.
+([decision](../decisions/2026-11-13-resume-after-verified-roster-change.md)). A change right after
+the first page, or a second change before another page is accepted, still rejects the scan. Pages archived
+after such a change show the new total in their "of N" range. Its scan has a budget of up to
+seven minutes. The population sources share a deadline nine minutes after the run starts or 45
+seconds before the slot ends, whichever is sooner
+([decision](../decisions/2026-12-22-end-runs-before-next-slot.md)). In a run that starts on time,
+a slow IML scan leaves about two minutes for XFER; a late retry can leave none.
 IML logs progress every 20 pages and records successful scan duration. A shifted
 or incomplete roster is rejected and the last good count remains visible. A county
 error page served with HTTP 200 is reported as "IML server error (<exception class>)"

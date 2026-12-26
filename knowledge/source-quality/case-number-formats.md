@@ -5,7 +5,7 @@ description: Case numbers come in several formats, a few with a lowercase letter
 tags: [courts, data-quality]
 affects: Case numbers
 first_seen: 2026-09-19
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:23:33Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l24
@@ -22,6 +22,9 @@ numbers, composite indictment-booking numbers (`NN NNNNN-NNNNNNNN`), and AG numb
 lowercase letter.
 
 # Latest evidence
+
+In the December 23 [court analysis](../analysis/court-linkage.md), one distinct IML
+case number had a lowercase prefix. Uppercasing added no matches.
 
 Sept 23 IML [export](../operations/exports.md): 14,333 charges with `C`, 4,677 with `H`, 12 with
 lowercase `c`. Sept 25 and Sept 30 [panels](../analysis/booking-panel.md): 1 distinct lowercase

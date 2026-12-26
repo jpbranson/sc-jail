@@ -5,7 +5,7 @@ description: IML can reassign a booking's permanent person ID, so counts use the
 tags: [iml, population, repeat-visits, data-quality]
 affects: IML roster
 first_seen: 2026-09-19
-generated: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-26T21:21:22Z }
 verified: { by: claude-code/claude-opus-5-5, at: 2026-10-05T02:10:00Z }
 sources:
   - id: source-quality-l12
@@ -21,7 +21,9 @@ A booking's permanent person ID can change.
 
 # Latest evidence
 
-182 of 4,174 bookings by Sept 30 (weekly panel); 54 of 3,584 by Sept 23.
+The [December 23 panel](../analysis/booking-panel.md) found changes for 1,657 of
+10,737 bookings (15%). Earlier counts were 1,421 of 9,685 on December 9, 182 of 4,174
+on September 30 and 54 of 3,584 on September 23.
 
 # Handling
 
